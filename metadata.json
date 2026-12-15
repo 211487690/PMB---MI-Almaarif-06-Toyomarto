@@ -1,0 +1,6 @@
+{
+  "name": "SPMB MI Almaarif 06 Toyomarto",
+  "description": "Sistem Penerimaan Murid Baru (SPMB) Bertahap MI Almaarif 06 Toyomarto Tahun Pelajaran 2027/2028.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
