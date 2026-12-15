@@ -220,7 +220,7 @@ export function ApplicantDashboard({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#D5DFEE] flex items-center justify-center p-6 text-base text-[#3E526D]">
+      <div className="min-h-screen bg-[#DCE8E0] flex items-center justify-center p-6 text-base text-[#4B5E53]">
         Memuat dasbor peserta PMB...
       </div>
     );
@@ -228,12 +228,12 @@ export function ApplicantDashboard({
 
   if (!applicant || !checklist || !draftBiodata) {
     return (
-      <div className="min-h-screen bg-[#D5DFEE] flex flex-col items-center justify-center p-6 gap-4">
+      <div className="min-h-screen bg-[#DCE8E0] flex flex-col items-center justify-center p-6 gap-4">
         <p className="text-base text-rose-800">Data peserta tidak tersedia.</p>
         <button
           type="button"
           onClick={onLogout}
-          className="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white rounded-xl"
+          className="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white rounded-xl"
         >
           Keluar
         </button>
@@ -257,21 +257,21 @@ export function ApplicantDashboard({
   ];
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible flex flex-col bg-[#D5DFEE]">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible flex flex-col bg-[#DCE8E0]">
       {/* Static Gradient Header */}
-      <header className="no-print shrink-0 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md z-30">
+      <header className="no-print shrink-0 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md z-30">
         <div className="w-full px-6 py-3.5 flex items-center justify-between gap-6">
           <div className="flex items-center gap-3.5 min-w-0">
             <SchoolLogo settings={schoolSettings} className="w-12 h-12 rounded-xl" />
             <span className="text-base font-bold tracking-tight truncate">{schoolName}</span>
-            <span className="hidden sm:inline text-blue-200/70">/</span>
-            <span className="hidden sm:inline text-sm font-mono font-semibold text-blue-100 tabular-nums whitespace-nowrap">
+            <span className="hidden sm:inline text-emerald-200/70">/</span>
+            <span className="hidden sm:inline text-sm font-mono font-semibold text-emerald-100 tabular-nums whitespace-nowrap">
               {applicant.registrationNumber}
             </span>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden md:inline text-sm text-blue-100">
+            <span className="hidden md:inline text-sm text-emerald-100">
               Peserta: <strong className="text-white">{applicant.fullName}</strong>
             </span>
             <button
@@ -289,12 +289,12 @@ export function ApplicantDashboard({
       {/* Static Sidebar + Scrollable Viewport */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
         {/* Static Left Sidebar with Functioning Scrollbar */}
-        <aside className="no-print w-full lg:w-72 shrink-0 bg-gradient-to-b from-[#091832] via-[#0F244A] to-[#16366E] text-white lg:h-full overflow-y-auto sidebar-scroll p-5 space-y-5">
+        <aside className="no-print w-full lg:w-72 shrink-0 bg-gradient-to-b from-[#053B2C] via-[#064E3B] to-[#047857] text-white lg:h-full overflow-y-auto sidebar-scroll p-5 space-y-5">
           <div className="bg-white/10 border border-white/15 rounded-2xl p-4">
             <div className="flex items-center gap-3 mb-3 pb-3 border-b border-white/15">
               <SchoolLogo settings={schoolSettings} className="w-14 h-14 rounded-xl" />
               <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">
+                <p className="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">
                   PMB 2027/2028
                 </p>
                 <p className="text-sm font-mono font-bold text-white tabular-nums truncate">
@@ -304,14 +304,14 @@ export function ApplicantDashboard({
             </div>
             <p className="text-sm font-semibold text-white">{applicant.fullName}</p>
             <div className="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
-              <span className="text-blue-100">Kelengkapan</span>
+              <span className="text-emerald-100">Kelengkapan</span>
               <span className="font-mono font-bold tabular-nums text-white">
                 {checklist.completionPercentage}%
               </span>
             </div>
             <div className="mt-2 h-2 bg-black/30 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-sky-300 to-white transition-all duration-300"
+                className="h-full bg-gradient-to-r from-emerald-300 to-white transition-all duration-300"
                 style={{ width: `${checklist.completionPercentage}%` }}
               />
             </div>
@@ -331,8 +331,8 @@ export function ApplicantDashboard({
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all text-left ${
                     active
-                      ? 'bg-white text-[#102A56] font-semibold shadow-sm'
-                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white text-[#064E3B] font-semibold shadow-sm'
+                      : 'text-emerald-100 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -369,20 +369,20 @@ export function ApplicantDashboard({
           {/* TAB 1: RINGKASAN, STATISTIK & DIAGRAM PESERTA */}
           {tab === 'ringkasan' && (
             <div className="space-y-6">
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#DCE6F3]">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#D4E4DA]">
                   <div>
-                    <p className="text-sm text-[#3E526D]">Status Pendaftaran Saat Ini</p>
+                    <p className="text-sm text-[#4B5E53]">Status Pendaftaran Saat Ini</p>
                     <div className="mt-1">
                       <StatusIndicator status={applicant.status} />
                     </div>
-                    <p className="text-sm text-[#3E526D] mt-2 max-w-xl">
+                    <p className="text-sm text-[#4B5E53] mt-2 max-w-xl">
                       {statusInfo.description}
                     </p>
                     {applicant.committeeNote &&
                       applicant.status !== 'DRAFT' &&
                       applicant.status !== 'PERLU_PERBAIKAN' && (
-                        <p className="text-sm text-[#0F1E36] mt-3 bg-[#E8F0FB] border border-[#B7C8E0] rounded-xl px-4 py-2.5">
+                        <p className="text-sm text-[#14221B] mt-3 bg-[#E8F2EC] border border-[#B5CEBE] rounded-xl px-4 py-2.5">
                           Catatan Panitia: {applicant.committeeNote}
                         </p>
                       )}
@@ -393,7 +393,7 @@ export function ApplicantDashboard({
                       <button
                         type="button"
                         onClick={() => setTab('biodata')}
-                        className="px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl whitespace-nowrap shadow-sm"
+                        className="px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl whitespace-nowrap shadow-sm"
                       >
                         Lengkapi Biodata
                       </button>
@@ -401,7 +401,7 @@ export function ApplicantDashboard({
                     <button
                       type="button"
                       onClick={() => setTab('cetak')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB] text-[#0F1E36] rounded-xl whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl whitespace-nowrap"
                     >
                       <Printer className="w-4 h-4" />
                       <span>Cetak Bukti Pendaftaran</span>
@@ -411,7 +411,7 @@ export function ApplicantDashboard({
 
                 {/* Visual Progress Diagram + KPI Metrics */}
                 <div className="mt-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                  <div className="md:col-span-4 flex items-center gap-4 bg-[#EEF4FB] border border-[#B7C8E0] rounded-xl p-4">
+                  <div className="md:col-span-4 flex items-center gap-4 bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4">
                     <div className="relative w-24 h-24 shrink-0">
                       <svg viewBox="0 0 110 110" className="w-full h-full -rotate-90">
                         <circle
@@ -419,7 +419,7 @@ export function ApplicantDashboard({
                           cy="55"
                           r={radius}
                           fill="none"
-                          stroke="#DCE6F3"
+                          stroke="#D4E4DA"
                           strokeWidth="12"
                         />
                         <circle
@@ -427,7 +427,7 @@ export function ApplicantDashboard({
                           cy="55"
                           r={radius}
                           fill="none"
-                          stroke="#1D4ED8"
+                          stroke="#059669"
                           strokeWidth="12"
                           strokeLinecap="round"
                           strokeDasharray={circumference}
@@ -436,14 +436,14 @@ export function ApplicantDashboard({
                         />
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-lg font-bold font-mono tabular-nums text-[#102A56]">
+                        <span className="text-lg font-bold font-mono tabular-nums text-[#064E3B]">
                           {checklist.completionPercentage}%
                         </span>
                       </div>
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#0F1E36]">Diagram Progres</p>
-                      <p className="text-xs text-[#3E526D] mt-0.5">
+                      <p className="text-sm font-semibold text-[#14221B]">Diagram Progres</p>
+                      <p className="text-xs text-[#4B5E53] mt-0.5">
                         {checklist.canFinalize
                           ? 'Siap difinalisasi'
                           : `${checklist.missingSummary.length} bagian perlu dilengkapi`}
@@ -452,22 +452,22 @@ export function ApplicantDashboard({
                   </div>
 
                   <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="bg-[#EEF4FB] border border-[#B7C8E0] rounded-xl p-4">
-                      <p className="text-xs text-[#3E526D]">Nomor Pendaftaran</p>
-                      <p className="text-base font-mono font-bold text-[#1D4ED8] tabular-nums mt-1">
+                    <div className="bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4">
+                      <p className="text-xs text-[#4B5E53]">Nomor Pendaftaran</p>
+                      <p className="text-base font-mono font-bold text-[#047857] tabular-nums mt-1">
                         {applicant.registrationNumber}
                       </p>
                     </div>
-                    <div className="bg-[#EEF4FB] border border-[#B7C8E0] rounded-xl p-4">
-                      <p className="text-xs text-[#3E526D]">Bagian Formulir Lengkap</p>
-                      <p className="text-base font-mono font-bold text-[#0F1E36] tabular-nums mt-1">
+                    <div className="bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4">
+                      <p className="text-xs text-[#4B5E53]">Bagian Formulir Lengkap</p>
+                      <p className="text-base font-mono font-bold text-[#14221B] tabular-nums mt-1">
                         {checklist.sections.filter((s) => s.completed).length} /{' '}
                         {checklist.sections.length} Bagian
                       </p>
                     </div>
-                    <div className="bg-[#EEF4FB] border border-[#B7C8E0] rounded-xl p-4">
-                      <p className="text-xs text-[#3E526D]">Dokumen Wajib</p>
-                      <p className="text-base font-mono font-bold text-[#0F1E36] tabular-nums mt-1">
+                    <div className="bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4">
+                      <p className="text-xs text-[#4B5E53]">Dokumen Wajib</p>
+                      <p className="text-base font-mono font-bold text-[#14221B] tabular-nums mt-1">
                         {checklist.requiredDocsUploaded} / {checklist.requiredDocsTotal} Berkas
                       </p>
                     </div>
@@ -477,16 +477,16 @@ export function ApplicantDashboard({
 
               {/* Checklist Diagram & Dokumen */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
+                <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-base font-semibold text-[#0F1E36]">
+                    <h2 className="text-base font-semibold text-[#14221B]">
                       Diagram Kelengkapan Bagian A–H
                     </h2>
                     {!applicant.isLocked && (
                       <button
                         type="button"
                         onClick={() => setTab('biodata')}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="text-xs font-semibold text-[#047857] hover:underline"
                       >
                         Isi Formulir →
                       </button>
@@ -508,19 +508,19 @@ export function ApplicantDashboard({
                                   setTab('biodata');
                                 }
                               }}
-                              className="text-left text-[#0F1E36] hover:text-[#1D4ED8] font-medium truncate"
+                              className="text-left text-[#14221B] hover:text-[#047857] font-medium truncate"
                             >
                               {sec.code}. {sec.label}
                             </button>
-                            <span className="font-mono text-xs tabular-nums text-[#3E526D] shrink-0">
+                            <span className="font-mono text-xs tabular-nums text-[#4B5E53] shrink-0">
                               {sec.filledCount}/{sec.totalCount} ({pct}%)
                             </span>
                           </div>
-                          <div className="h-2 bg-[#DCE6F3] rounded-full overflow-hidden">
+                          <div className="h-2 bg-[#D4E4DA] rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
                                 sec.completed
-                                  ? 'bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8]'
+                                  ? 'bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669]'
                                   : 'bg-amber-500'
                               }`}
                               style={{ width: `${pct}%` }}
@@ -532,22 +532,22 @@ export function ApplicantDashboard({
                   </div>
                 </div>
 
-                <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
+                <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-base font-semibold text-[#0F1E36]">
+                    <h2 className="text-base font-semibold text-[#14221B]">
                       Checklist Dokumen Persyaratan
                     </h2>
                     {!applicant.isLocked && (
                       <button
                         type="button"
                         onClick={() => setTab('dokumen')}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="text-xs font-semibold text-[#047857] hover:underline"
                       >
                         Unggah Berkas →
                       </button>
                     )}
                   </div>
-                  <div className="divide-y divide-[#DCE6F3]">
+                  <div className="divide-y divide-[#D4E4DA]">
                     {DOCUMENT_SLOTS.map((slot) => {
                       const uploaded = docMap.get(slot.type);
                       return (
@@ -556,22 +556,22 @@ export function ApplicantDashboard({
                           className="py-2.5 flex items-center justify-between gap-3"
                         >
                           <div>
-                            <p className="text-sm font-medium text-[#0F1E36]">{slot.label}</p>
-                            <p className="text-xs text-[#3E526D]">
+                            <p className="text-sm font-medium text-[#14221B]">{slot.label}</p>
+                            <p className="text-xs text-[#4B5E53]">
                               {slot.required ? 'Wajib' : 'Opsional'}
                             </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span
                               className={`text-xs font-semibold ${
-                                uploaded ? 'text-[#1D4ED8]' : 'text-[#3E526D]'
+                                uploaded ? 'text-[#047857]' : 'text-[#4B5E53]'
                               }`}
                             >
                               {uploaded ? 'Sudah Diunggah' : 'Belum Ada'}
                             </span>
                             <CheckCircle2
                               className={`w-4 h-4 ${
-                                uploaded ? 'text-[#1D4ED8]' : 'text-slate-300'
+                                uploaded ? 'text-[#059669]' : 'text-slate-300'
                               }`}
                             />
                           </div>
@@ -583,14 +583,14 @@ export function ApplicantDashboard({
               </div>
 
               {/* Riwayat Perubahan Status */}
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-[#0F1E36] mb-4">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h2 className="text-base font-semibold text-[#14221B] mb-4">
                   Riwayat Perubahan Status & Verifikasi
                 </h2>
                 {!applicant.statusHistory || applicant.statusHistory.length === 0 ? (
-                  <p className="text-sm text-[#3E526D]">Belum ada riwayat perubahan status.</p>
+                  <p className="text-sm text-[#4B5E53]">Belum ada riwayat perubahan status.</p>
                 ) : (
-                  <div className="divide-y divide-[#DCE6F3]">
+                  <div className="divide-y divide-[#D4E4DA]">
                     {applicant.statusHistory.map((item) => (
                       <div
                         key={item.id}
@@ -599,13 +599,13 @@ export function ApplicantDashboard({
                         <div>
                           <div className="flex items-center gap-2">
                             <StatusIndicator status={item.toStatus} compact />
-                            <span className="text-xs text-[#3E526D]">
+                            <span className="text-xs text-[#4B5E53]">
                               oleh {item.changedByName} ({item.changedByRole})
                             </span>
                           </div>
-                          {item.note && <p className="text-sm text-[#0F1E36] mt-1">{item.note}</p>}
+                          {item.note && <p className="text-sm text-[#14221B] mt-1">{item.note}</p>}
                         </div>
-                        <span className="text-xs font-mono tabular-nums text-[#3E526D] shrink-0">
+                        <span className="text-xs font-mono tabular-nums text-[#4B5E53] shrink-0">
                           {new Date(item.createdAt).toLocaleString('id-ID')}
                         </span>
                       </div>
@@ -615,25 +615,25 @@ export function ApplicantDashboard({
               </div>
 
               {/* Pengumuman Panitia */}
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-[#0F1E36] mb-4">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h2 className="text-base font-semibold text-[#14221B] mb-4">
                   Informasi & Pengumuman Panitia
                 </h2>
                 {announcements.length === 0 ? (
-                  <p className="text-sm text-[#3E526D]">Tidak ada pengumuman terbaru.</p>
+                  <p className="text-sm text-[#4B5E53]">Tidak ada pengumuman terbaru.</p>
                 ) : (
-                  <div className="divide-y divide-[#DCE6F3]">
+                  <div className="divide-y divide-[#D4E4DA]">
                     {announcements.map((ann) => (
                       <div key={ann.id} className="py-4 first:pt-0 last:pb-0">
-                        <div className="text-xs text-[#3E526D] flex items-center gap-2">
-                          <span className="font-semibold text-[#1D4ED8]">{ann.category}</span>
+                        <div className="text-xs text-[#4B5E53] flex items-center gap-2">
+                          <span className="font-semibold text-[#047857]">{ann.category}</span>
                           <span>·</span>
                           <span className="tabular-nums">
                             {new Date(ann.createdAt).toLocaleDateString('id-ID')}
                           </span>
                         </div>
-                        <h3 className="text-base font-semibold text-[#0F1E36] mt-1">{ann.title}</h3>
-                        <p className="text-sm text-[#3E526D] mt-1 leading-relaxed whitespace-pre-line">
+                        <h3 className="text-base font-semibold text-[#14221B] mt-1">{ann.title}</h3>
+                        <p className="text-sm text-[#4B5E53] mt-1 leading-relaxed whitespace-pre-line">
                           {ann.content}
                         </p>
                       </div>
@@ -660,25 +660,25 @@ export function ApplicantDashboard({
 
           {/* TAB 3: UPLOAD DOKUMEN (H) */}
           {tab === 'dokumen' && (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 space-y-6 shadow-sm">
-              <div className="border-b border-[#DCE6F3] pb-4">
-                <h2 className="text-xl font-bold text-[#0F1E36]">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 space-y-6 shadow-sm">
+              <div className="border-b border-[#D4E4DA] pb-4">
+                <h2 className="text-xl font-bold text-[#14221B]">
                   H. Upload Dokumen Persyaratan
                 </h2>
-                <p className="text-sm text-[#3E526D] mt-1">
+                <p className="text-sm text-[#4B5E53] mt-1">
                   Unggah hasil pindai atau foto berkas yang terbaca jelas (format PDF, JPG, atau PNG,
                   maksimal 5 MB per berkas).
                 </p>
               </div>
 
               {applicant.isLocked && (
-                <div className="border border-[#B7C8E0] bg-[#EEF4FB] rounded-xl p-4 flex items-center gap-3 text-sm text-[#0F1E36]">
-                  <Lock className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                <div className="border border-[#B5CEBE] bg-[#EDF7F1] rounded-xl p-4 flex items-center gap-3 text-sm text-[#14221B]">
+                  <Lock className="w-4 h-4 text-[#047857] shrink-0" />
                   <span>Dokumen terkunci setelah finalisasi pendaftaran.</span>
                 </div>
               )}
 
-              <div className="divide-y divide-[#DCE6F3]">
+              <div className="divide-y divide-[#D4E4DA]">
                 {DOCUMENT_SLOTS.map((slot) => {
                   const uploaded = docMap.get(slot.type);
                   const isBusy = uploadingSlot === slot.type;
@@ -689,14 +689,14 @@ export function ApplicantDashboard({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-semibold text-[#0F1E36]">{slot.label}</h3>
-                          <span className="text-xs text-[#3E526D]">
+                          <h3 className="text-base font-semibold text-[#14221B]">{slot.label}</h3>
+                          <span className="text-xs text-[#4B5E53]">
                             · {slot.required ? 'Wajib' : 'Opsional'}
                           </span>
                         </div>
-                        <p className="text-sm text-[#3E526D]">{slot.description}</p>
+                        <p className="text-sm text-[#4B5E53]">{slot.description}</p>
                         {uploaded && (
-                          <p className="text-xs font-semibold text-[#1D4ED8] pt-1">
+                          <p className="text-xs font-semibold text-[#047857] pt-1">
                             Terunggah: {uploaded.originalName} (
                             <span className="font-mono tabular-nums">
                               {(uploaded.fileSize / 1024).toFixed(0)} KB
@@ -711,7 +711,7 @@ export function ApplicantDashboard({
                           <button
                             type="button"
                             onClick={() => setPreviewDoc(uploaded)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB] text-[#0F1E36] rounded-xl"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Lihat</span>
@@ -720,7 +720,7 @@ export function ApplicantDashboard({
 
                         {!applicant.isLocked && (
                           <>
-                            <label className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl cursor-pointer shadow-sm">
+                            <label className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl cursor-pointer shadow-sm">
                               <Upload className="w-3.5 h-3.5" />
                               <span>
                                 {isBusy
@@ -764,16 +764,16 @@ export function ApplicantDashboard({
 
           {/* TAB 4: FINALISASI */}
           {tab === 'finalisasi' && (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
-              <div className="border-b border-[#DCE6F3] pb-4 flex flex-wrap items-start justify-between gap-4">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+              <div className="border-b border-[#D4E4DA] pb-4 flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#047857]">
                     Tahap 3 · Pratinjau Seluruh Data
                   </p>
-                  <h2 className="text-2xl font-bold text-[#0F1E36] mt-1">
+                  <h2 className="text-2xl font-bold text-[#14221B] mt-1">
                     Pratinjau & Finalisasi Pendaftaran
                   </h2>
-                  <p className="text-sm text-[#3E526D] mt-1">
+                  <p className="text-sm text-[#4B5E53] mt-1">
                     Periksa kembali seluruh data biodata dan dokumen sebelum mengirim formulir final.
                   </p>
                 </div>
@@ -875,9 +875,9 @@ export function ApplicantDashboard({
                     ],
                   },
                 ].map((block) => (
-                  <div key={block.key} className="border border-[#B7C8E0] bg-white rounded-xl p-5">
+                  <div key={block.key} className="border border-[#B5CEBE] bg-white rounded-xl p-5">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-[#0F1E36]">{block.title}</h3>
+                      <h3 className="text-sm font-semibold text-[#14221B]">{block.title}</h3>
                       {!applicant.isLocked && (
                         <button
                           type="button"
@@ -885,7 +885,7 @@ export function ApplicantDashboard({
                             setBiodataSection(block.key);
                             setTab('biodata');
                           }}
-                          className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                          className="text-xs font-semibold text-[#047857] hover:underline"
                         >
                           Edit Bagian Ini
                         </button>
@@ -895,32 +895,32 @@ export function ApplicantDashboard({
                       {block.rows.map(([label, val]) => (
                         <div
                           key={label}
-                          className="py-1 border-b border-[#EEF4FB] flex justify-between gap-4"
+                          className="py-1 border-b border-[#EDF7F1] flex justify-between gap-4"
                         >
-                          <dt className="text-[#3E526D]">{label}</dt>
-                          <dd className="font-medium text-[#0F1E36] text-right">{val || '-'}</dd>
+                          <dt className="text-[#4B5E53]">{label}</dt>
+                          <dd className="font-medium text-[#14221B] text-right">{val || '-'}</dd>
                         </div>
                       ))}
                     </dl>
                   </div>
                 ))}
 
-                <div className="border border-[#B7C8E0] bg-white rounded-xl p-5">
+                <div className="border border-[#B5CEBE] bg-white rounded-xl p-5">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-[#0F1E36]">
+                    <h3 className="text-sm font-semibold text-[#14221B]">
                       H. Dokumen Persyaratan yang Diunggah
                     </h3>
                     {!applicant.isLocked && (
                       <button
                         type="button"
                         onClick={() => setTab('dokumen')}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="text-xs font-semibold text-[#047857] hover:underline"
                       >
                         Kelola Dokumen
                       </button>
                     )}
                   </div>
-                  <div className="divide-y divide-[#EEF4FB]">
+                  <div className="divide-y divide-[#EDF7F1]">
                     {DOCUMENT_SLOTS.map((slot) => {
                       const doc = docMap.get(slot.type);
                       return (
@@ -928,18 +928,18 @@ export function ApplicantDashboard({
                           key={slot.type}
                           className="py-2.5 flex items-center justify-between gap-4 text-sm"
                         >
-                          <span className="font-medium text-[#0F1E36]">{slot.label}</span>
+                          <span className="font-medium text-[#14221B]">{slot.label}</span>
                           {doc ? (
                             <button
                               type="button"
                               onClick={() => setPreviewDoc(doc)}
-                              className="inline-flex items-center gap-1.5 font-semibold text-[#1D4ED8] hover:underline"
+                              className="inline-flex items-center gap-1.5 font-semibold text-[#047857] hover:underline"
                             >
                               <Eye className="w-4 h-4" />
                               <span>{doc.originalName}</span>
                             </button>
                           ) : (
-                            <span className="text-[#3E526D]">Belum diunggah</span>
+                            <span className="text-[#4B5E53]">Belum diunggah</span>
                           )}
                         </div>
                       );
@@ -949,15 +949,15 @@ export function ApplicantDashboard({
               </div>
 
               {!applicant.isLocked ? (
-                <div className="pt-6 border-t border-[#DCE6F3] space-y-4">
-                  <label className="flex items-start gap-3 p-4 rounded-xl border border-[#B7C8E0] bg-[#EEF4FB] cursor-pointer">
+                <div className="pt-6 border-t border-[#D4E4DA] space-y-4">
+                  <label className="flex items-start gap-3 p-4 rounded-xl border border-[#B5CEBE] bg-[#EDF7F1] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={declarationChecked}
                       onChange={(e) => setDeclarationChecked(e.target.checked)}
-                      className="mt-1 w-4 h-4 accent-[#1D4ED8]"
+                      className="mt-1 w-4 h-4 accent-[#059669]"
                     />
-                    <span className="text-sm text-[#0F1E36] leading-relaxed">
+                    <span className="text-sm text-[#14221B] leading-relaxed">
                       Saya menyatakan dengan sebenar-benarnya bahwa seluruh data biodata dan dokumen
                       persyaratan yang diisikan adalah benar, sah, dan dapat dipertanggungjawabkan.
                       Setelah dikirim, formulir akan dikunci untuk proses verifikasi panitia.
@@ -969,7 +969,7 @@ export function ApplicantDashboard({
                       type="button"
                       disabled={!checklist.canFinalize || !declarationChecked || finalizing}
                       onClick={handleFinalize}
-                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-50 rounded-xl transition-all shadow-sm"
+                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-50 rounded-xl transition-all shadow-sm"
                     >
                       <Send className="w-4 h-4" />
                       <span>
@@ -1003,16 +1003,16 @@ export function ApplicantDashboard({
 
           {/* TAB 6: KEAMANAN AKUN */}
           {tab === 'password' && (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 max-w-xl shadow-sm">
-              <h2 className="text-xl font-bold text-[#0F1E36]">Perbarui Kata Sandi Akun</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 max-w-xl shadow-sm">
+              <h2 className="text-xl font-bold text-[#14221B]">Perbarui Kata Sandi Akun</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Username login Anda tetap menggunakan nomor pendaftaran{' '}
-                <span className="font-mono font-semibold text-[#102A56]">{user.username}</span>.
+                <span className="font-mono font-semibold text-[#064E3B]">{user.username}</span>.
               </p>
 
               <form onSubmit={handleChangePassword} className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+                  <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                     Kata Sandi Saat Ini
                   </label>
                   <input
@@ -1020,11 +1020,11 @@ export function ApplicantDashboard({
                     required
                     value={pwdCurrent}
                     onChange={(e) => setPwdCurrent(e.target.value)}
-                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+                  <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                     Kata Sandi Baru (Min. 8 karakter, huruf & angka)
                   </label>
                   <input
@@ -1032,11 +1032,11 @@ export function ApplicantDashboard({
                     required
                     value={pwdNew}
                     onChange={(e) => setPwdNew(e.target.value)}
-                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+                  <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                     Konfirmasi Kata Sandi Baru
                   </label>
                   <input
@@ -1044,12 +1044,12 @@ export function ApplicantDashboard({
                     required
                     value={pwdConfirm}
                     onChange={(e) => setPwdConfirm(e.target.value)}
-                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-2.5 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl shadow-sm"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
                 >
                   Simpan Kata Sandi Baru
                 </button>
@@ -1060,7 +1060,7 @@ export function ApplicantDashboard({
       </div>
 
       {/* Static Footer */}
-      <footer className="no-print shrink-0 border-t border-[#1E3A6E] bg-[#091832] py-3.5 px-6 text-center text-xs sm:text-sm text-blue-100">
+      <footer className="no-print shrink-0 border-t border-[#0B5A42] bg-[#052E23] py-3.5 px-6 text-center text-xs sm:text-sm text-emerald-100">
         <span>
           {schoolName} · <strong className="text-white">Developer by Panitia PMB 2027/2028</strong>
         </span>

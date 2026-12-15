@@ -713,15 +713,15 @@ export function PanitiaDashboard({
   ];
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]';
+    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]';
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible flex flex-col bg-[#D5DFEE]">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible flex flex-col bg-[#DCE8E0]">
       {/* Static Gradient Header */}
       <header
         className={`${
           showLandscapePrint ? 'no-print' : ''
-        } shrink-0 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md z-30`}
+        } shrink-0 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md z-30`}
       >
         <div className="w-full px-6 py-3.5 flex items-center justify-between gap-6">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -729,12 +729,12 @@ export function PanitiaDashboard({
             <span className="text-base font-bold tracking-tight whitespace-nowrap">
               Dasbor Panitia PMB
             </span>
-            <span className="hidden sm:inline text-blue-200/70">/</span>
-            <span className="hidden sm:inline text-sm text-blue-100 truncate">{schoolName}</span>
+            <span className="hidden sm:inline text-emerald-200/70">/</span>
+            <span className="hidden sm:inline text-sm text-emerald-100 truncate">{schoolName}</span>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden md:inline text-sm text-blue-100">
+            <span className="hidden md:inline text-sm text-emerald-100">
               Admin: <strong className="text-white">{user.username}</strong>
             </span>
             <button
@@ -755,12 +755,12 @@ export function PanitiaDashboard({
           showLandscapePrint ? 'no-print' : ''
         } flex-1 min-h-0 flex flex-col lg:flex-row`}
       >
-        <aside className="w-full lg:w-72 shrink-0 bg-gradient-to-b from-[#091832] via-[#0F244A] to-[#16366E] text-white lg:h-full overflow-y-auto sidebar-scroll p-5 space-y-5">
+        <aside className="w-full lg:w-72 shrink-0 bg-gradient-to-b from-[#053B2C] via-[#064E3B] to-[#047857] text-white lg:h-full overflow-y-auto sidebar-scroll p-5 space-y-5">
           {/* Brand Card with Enlarged Logo */}
           <div className="bg-white/10 border border-white/15 rounded-2xl p-4 flex items-center gap-3.5">
             <SchoolLogo settings={schoolSettings} className="w-16 h-16 rounded-2xl" />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-200">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
                 Panitia PMB 2027/2028
               </p>
               <p className="text-sm font-bold text-white leading-snug truncate">{schoolName}</p>
@@ -782,8 +782,8 @@ export function PanitiaDashboard({
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all text-left ${
                     active
-                      ? 'bg-white text-[#102A56] font-semibold shadow-sm'
-                      : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white text-[#064E3B] font-semibold shadow-sm'
+                      : 'text-emerald-100 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -799,43 +799,43 @@ export function PanitiaDashboard({
               Ringkasan Data PMB
             </p>
             <div className="flex justify-between">
-              <span className="text-blue-100">Total Pendaftar</span>
+              <span className="text-emerald-100">Total Pendaftar</span>
               <span className="font-mono font-bold tabular-nums">{stats.total}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Belum Lengkapi Biodata</span>
+              <span className="text-emerald-100">Belum Lengkapi Biodata</span>
               <span className="font-mono font-bold tabular-nums text-amber-200">
                 {stats.belumLengkap}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Menunggu Verifikasi</span>
-              <span className="font-mono font-bold tabular-nums text-sky-200">
+              <span className="text-emerald-100">Menunggu Verifikasi</span>
+              <span className="font-mono font-bold tabular-nums text-emerald-200">
                 {stats.diajukan}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Perlu Perbaikan</span>
+              <span className="text-emerald-100">Perlu Perbaikan</span>
               <span className="font-mono font-bold tabular-nums text-amber-200">
                 {stats.perluPerbaikan}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Terverifikasi</span>
+              <span className="text-emerald-100">Terverifikasi</span>
               <span className="font-mono font-bold tabular-nums">{stats.terverifikasi}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-white/15">
-              <span className="text-blue-100">Diterima</span>
-              <span className="font-mono font-bold tabular-nums text-teal-200">
+              <span className="text-emerald-100">Diterima</span>
+              <span className="font-mono font-bold tabular-nums text-emerald-200">
                 {stats.diterima}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Cadangan</span>
+              <span className="text-emerald-100">Cadangan</span>
               <span className="font-mono font-bold tabular-nums">{stats.cadangan}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-blue-100">Belum Diterima</span>
+              <span className="text-emerald-100">Belum Diterima</span>
               <span className="font-mono font-bold tabular-nums">{stats.tidakDiterima}</span>
             </div>
           </div>
@@ -851,7 +851,7 @@ export function PanitiaDashboard({
               onClose={() => setConfirmCard(null)}
             >
               {confirmCard.extraLines && (
-                <div className="bg-white/90 border border-[#B7C8E0] rounded-xl p-3 font-mono text-xs space-y-1 text-[#0F1E36]">
+                <div className="bg-white/90 border border-[#B5CEBE] rounded-xl p-3 font-mono text-xs space-y-1 text-[#14221B]">
                   {confirmCard.extraLines.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
@@ -893,10 +893,10 @@ export function PanitiaDashboard({
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-[#0F1E36]">
+                  <h1 className="text-2xl font-bold text-[#14221B]">
                     Statistik & Diagram Pendaftaran PMB
                   </h1>
-                  <p className="text-sm text-[#3E526D]">
+                  <p className="text-sm text-[#4B5E53]">
                     Pemantauan real-time status pendaftar, kelengkapan biodata, dan asal sekolah.
                   </p>
                 </div>
@@ -904,23 +904,23 @@ export function PanitiaDashboard({
                   <button
                     type="button"
                     onClick={handleExportExcel}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-[#102A56] bg-[#F8FAFE] border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-[#064E3B] bg-[#F6FAF7] border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl shadow-sm"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-teal-700" />
+                    <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
                     <span>Eksport Excel</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleExportLandscapePdf}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-[#102A56] bg-[#F8FAFE] border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-[#064E3B] bg-[#F6FAF7] border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl shadow-sm"
                   >
-                    <FileText className="w-4 h-4 text-[#1D4ED8]" />
+                    <FileText className="w-4 h-4 text-[#047857]" />
                     <span>PDF Landscape</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setTab('pendaftar')}
-                    className="px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl shadow-sm"
+                    className="px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
                   >
                     Kelola Data Pendaftar →
                   </button>
@@ -935,15 +935,15 @@ export function PanitiaDashboard({
           {tab === 'pendaftar' && !selectedDetail && (
             <div className="space-y-6">
               {showCreateForm && (
-                <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#DCE6F3] pb-3">
-                    <h2 className="text-lg font-bold text-[#0F1E36]">
+                <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#D4E4DA] pb-3">
+                    <h2 className="text-lg font-bold text-[#14221B]">
                       Tambah Pendaftar Baru (Panitia)
                     </h2>
                     <button
                       type="button"
                       onClick={() => setShowCreateForm(false)}
-                      className="text-xs font-medium text-[#3E526D] hover:text-[#0F1E36]"
+                      className="text-xs font-medium text-[#4B5E53] hover:text-[#14221B]"
                     >
                       Tutup
                     </button>
@@ -1037,14 +1037,14 @@ export function PanitiaDashboard({
                       <button
                         type="button"
                         onClick={() => setShowCreateForm(false)}
-                        className="px-4 py-2 text-sm border border-[#B7C8E0] bg-white rounded-xl"
+                        className="px-4 py-2 text-sm border border-[#B5CEBE] bg-white rounded-xl"
                       >
                         Batal
                       </button>
                       <button
                         type="submit"
                         disabled={actionBusy}
-                        className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] rounded-xl"
+                        className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] rounded-xl"
                       >
                         {actionBusy ? 'Menyimpan...' : 'Simpan & Terbitkan Akun'}
                       </button>
@@ -1054,15 +1054,15 @@ export function PanitiaDashboard({
               )}
 
               {editingApplicant && (
-                <div className="bg-[#F8FAFE] border border-[#8BAAD6] rounded-2xl p-6 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#DCE6F3] pb-3">
-                    <h2 className="text-lg font-bold text-[#0F1E36]">
+                <div className="bg-[#F6FAF7] border border-[#8BC4A4] rounded-2xl p-6 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#D4E4DA] pb-3">
+                    <h2 className="text-lg font-bold text-[#14221B]">
                       Edit Data Pendaftar ({editingApplicant.registrationNumber})
                     </h2>
                     <button
                       type="button"
                       onClick={() => setEditingApplicant(null)}
-                      className="text-xs font-medium text-[#3E526D]"
+                      className="text-xs font-medium text-[#4B5E53]"
                     >
                       Batal
                     </button>
@@ -1153,14 +1153,14 @@ export function PanitiaDashboard({
                       <button
                         type="button"
                         onClick={() => setEditingApplicant(null)}
-                        className="px-4 py-2 text-sm border border-[#B7C8E0] bg-white rounded-xl"
+                        className="px-4 py-2 text-sm border border-[#B5CEBE] bg-white rounded-xl"
                       >
                         Batal
                       </button>
                       <button
                         type="submit"
                         disabled={actionBusy}
-                        className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] rounded-xl"
+                        className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] rounded-xl"
                       >
                         {actionBusy ? 'Menyimpan...' : 'Simpan Perubahan'}
                       </button>
@@ -1169,13 +1169,13 @@ export function PanitiaDashboard({
                 </div>
               )}
 
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 space-y-5 shadow-sm">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 space-y-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <h1 className="text-xl font-bold text-[#0F1E36]">
+                    <h1 className="text-xl font-bold text-[#14221B]">
                       Daftar & Pengelolaan Pendaftar (CRUD)
                     </h1>
-                    <p className="text-sm text-[#3E526D]">
+                    <p className="text-sm text-[#4B5E53]">
                       Tambah, ubah, periksa berkas, verifikasi, tetapkan hasil seleksi, atau ekspor
                       laporan siap cetak.
                     </p>
@@ -1183,47 +1183,47 @@ export function PanitiaDashboard({
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <div className="relative w-64">
-                      <Search className="w-4 h-4 text-[#3E526D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-4 h-4 text-[#4B5E53] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Cari nama, NIK, atau no. daftar..."
-                        className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25"
+                        className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25"
                       />
                     </div>
 
                     <button
                       type="button"
                       onClick={handleExportExcel}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#102A56] bg-white border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl whitespace-nowrap"
                     >
-                      <FileSpreadsheet className="w-4 h-4 text-teal-700" />
+                      <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
                       <span>Eksport Excel</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleExportLandscapePdf}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#102A56] bg-white border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl whitespace-nowrap"
                     >
-                      <FileText className="w-4 h-4 text-[#1D4ED8]" />
+                      <FileText className="w-4 h-4 text-[#047857]" />
                       <span>Unduh PDF Landscape</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setShowLandscapePrint(true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#102A56] bg-white border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl whitespace-nowrap"
                     >
-                      <Printer className="w-4 h-4 text-[#102A56]" />
+                      <Printer className="w-4 h-4 text-[#064E3B]" />
                       <span>Cetak Landscape</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setShowCreateForm(!showCreateForm)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl whitespace-nowrap shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl whitespace-nowrap shadow-sm"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Tambah Pendaftar</span>
@@ -1232,7 +1232,7 @@ export function PanitiaDashboard({
                 </div>
 
                 {/* Filter Tabs */}
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E5EEF9] rounded-xl">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E4F0E9] rounded-xl">
                   {(
                     [
                       ['ALL', `Semua (${stats.total})`],
@@ -1252,8 +1252,8 @@ export function PanitiaDashboard({
                       onClick={() => setFilterScope(key)}
                       className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
                         filterScope === key
-                          ? 'bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-sm'
-                          : 'text-[#3E526D] hover:text-[#0F1E36]'
+                          ? 'bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-sm'
+                          : 'text-[#4B5E53] hover:text-[#14221B]'
                       }`}
                     >
                       {label}
@@ -1263,24 +1263,24 @@ export function PanitiaDashboard({
 
                 {/* Table */}
                 {loading ? (
-                  <div className="py-12 text-center text-sm text-[#3E526D]">
+                  <div className="py-12 text-center text-sm text-[#4B5E53]">
                     Memuat data pendaftar...
                   </div>
                 ) : filteredApplicants.length === 0 ? (
-                  <div className="py-12 text-center border border-dashed border-[#B7C8E0] rounded-xl bg-white/60">
-                    <p className="text-base font-medium text-[#0F1E36]">
+                  <div className="py-12 text-center border border-dashed border-[#B5CEBE] rounded-xl bg-white/60">
+                    <p className="text-base font-medium text-[#14221B]">
                       Belum ada data pendaftar pada kategori ini.
                     </p>
-                    <p className="text-sm text-[#3E526D] mt-1">
+                    <p className="text-sm text-[#4B5E53] mt-1">
                       Gunakan tombol Tambah Pendaftar atau tunggu calon murid mendaftar melalui
                       formulir publik.
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto bg-white border border-[#DCE6F3] rounded-xl px-4">
+                  <div className="overflow-x-auto bg-white border border-[#D4E4DA] rounded-xl px-4">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#DCE6F3] text-xs font-semibold text-[#3E526D]">
+                        <tr className="border-b border-[#D4E4DA] text-xs font-semibold text-[#4B5E53]">
                           <th className="py-3 pr-4">No. Daftar</th>
                           <th className="py-3 pr-4">Nama Calon Murid</th>
                           <th className="py-3 pr-4">Asal Sekolah</th>
@@ -1290,25 +1290,25 @@ export function PanitiaDashboard({
                           <th className="py-3 text-right">Aksi CRUD</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEF4FB] text-sm">
+                      <tbody className="divide-y divide-[#EDF7F1] text-sm">
                         {filteredApplicants.map((item) => (
-                          <tr key={item.id} className="hover:bg-[#F3F7FD]">
-                            <td className="py-3 pr-4 font-mono text-xs font-bold text-[#1D4ED8] tabular-nums whitespace-nowrap">
+                          <tr key={item.id} className="hover:bg-[#EEF6F1]">
+                            <td className="py-3 pr-4 font-mono text-xs font-bold text-[#047857] tabular-nums whitespace-nowrap">
                               {item.registrationNumber}
                             </td>
                             <td className="py-3 pr-4">
-                              <p className="font-semibold text-[#0F1E36]">{item.fullName}</p>
-                              <p className="text-xs font-mono tabular-nums text-[#3E526D]">
+                              <p className="font-semibold text-[#14221B]">{item.fullName}</p>
+                              <p className="text-xs font-mono tabular-nums text-[#4B5E53]">
                                 NIK {item.nik}
                               </p>
                             </td>
-                            <td className="py-3 pr-4 text-xs text-[#3E526D]">
+                            <td className="py-3 pr-4 text-xs text-[#4B5E53]">
                               {item.previousSchool}
                             </td>
-                            <td className="py-3 pr-4 text-right font-mono text-xs font-bold tabular-nums text-[#0F1E36]">
+                            <td className="py-3 pr-4 text-right font-mono text-xs font-bold tabular-nums text-[#14221B]">
                               {item.completionPercentage}%
                             </td>
-                            <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums text-[#3E526D]">
+                            <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums text-[#4B5E53]">
                               {item.documents.length} file
                             </td>
                             <td className="py-3 pr-4">
@@ -1320,7 +1320,7 @@ export function PanitiaDashboard({
                                   type="button"
                                   disabled={detailLoading}
                                   onClick={() => openApplicantDetail(item.id)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1D4ED8] border border-[#B7C8E0] hover:bg-[#102A56] hover:text-white rounded-lg transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#047857] border border-[#B5CEBE] hover:bg-[#064E3B] hover:text-white rounded-lg transition-colors"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Periksa</span>
@@ -1328,7 +1328,7 @@ export function PanitiaDashboard({
                                 <button
                                   type="button"
                                   onClick={() => startEditApplicant(item)}
-                                  className="p-1.5 text-[#0F1E36] border border-[#B7C8E0] hover:bg-[#EEF4FB] rounded-lg"
+                                  className="p-1.5 text-[#14221B] border border-[#B5CEBE] hover:bg-[#EDF7F1] rounded-lg"
                                   aria-label={`Edit ${item.fullName}`}
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
@@ -1356,23 +1356,23 @@ export function PanitiaDashboard({
           {/* DETAIL PEMERIKSAAN PENDAFTAR */}
           {tab === 'pendaftar' && selectedDetail && (
             <div className="space-y-6">
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#DCE6F3]">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#D4E4DA]">
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setSelectedDetail(null)}
-                      className="p-2 rounded-xl border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB]"
+                      className="p-2 rounded-xl border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1]"
                       aria-label="Kembali ke daftar"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                     <div>
-                      <p className="text-xs font-mono font-bold text-[#1D4ED8] tabular-nums">
+                      <p className="text-xs font-mono font-bold text-[#047857] tabular-nums">
                         {selectedDetail.applicant.registrationNumber} · NIK{' '}
                         {selectedDetail.applicant.nik}
                       </p>
-                      <h2 className="text-xl font-bold text-[#0F1E36]">
+                      <h2 className="text-xl font-bold text-[#14221B]">
                         {selectedDetail.applicant.fullName}
                       </h2>
                     </div>
@@ -1381,7 +1381,7 @@ export function PanitiaDashboard({
                     <button
                       type="button"
                       onClick={() => startEditApplicant(selectedDetail.applicant)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#B7C8E0] bg-white rounded-xl hover:bg-[#EEF4FB]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#EDF7F1]"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit Data</span>
@@ -1392,7 +1392,7 @@ export function PanitiaDashboard({
 
                 {/* Actions */}
                 <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="border border-[#B7C8E0] bg-white rounded-xl p-4 space-y-3">
+                  <div className="border border-[#B5CEBE] bg-white rounded-xl p-4 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-semibold text-amber-800">
                       <RotateCcw className="w-4 h-4" />
                       <span>Kembalikan untuk Perbaikan</span>
@@ -1402,7 +1402,7 @@ export function PanitiaDashboard({
                       value={returnNote}
                       onChange={(e) => setReturnNote(e.target.value)}
                       placeholder="Tuliskan alasan/catatan perbaikan..."
-                      className="w-full px-3 py-2 text-xs border border-[#B7C8E0] rounded-xl"
+                      className="w-full px-3 py-2 text-xs border border-[#B5CEBE] rounded-xl"
                     />
                     <button
                       type="button"
@@ -1414,8 +1414,8 @@ export function PanitiaDashboard({
                     </button>
                   </div>
 
-                  <div className="border border-[#B7C8E0] bg-white rounded-xl p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
+                  <div className="border border-[#B5CEBE] bg-white rounded-xl p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#047857]">
                       <ShieldCheck className="w-4 h-4" />
                       <span>Verifikasi Pendaftaran</span>
                     </div>
@@ -1424,7 +1424,7 @@ export function PanitiaDashboard({
                       value={verifyNote}
                       onChange={(e) => setVerifyNote(e.target.value)}
                       placeholder="Catatan verifikasi (opsional)..."
-                      className="w-full px-3 py-2 text-xs border border-[#B7C8E0] rounded-xl"
+                      className="w-full px-3 py-2 text-xs border border-[#B5CEBE] rounded-xl"
                     />
                     <button
                       type="button"
@@ -1434,14 +1434,14 @@ export function PanitiaDashboard({
                           selectedDetail.applicant.status !== 'TERVERIFIKASI')
                       }
                       onClick={handleVerifyApplicant}
-                      className="w-full py-2 px-3 text-xs font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-50 rounded-xl transition-all"
+                      className="w-full py-2 px-3 text-xs font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-50 rounded-xl transition-all"
                     >
                       Verifikasi Berkas & Data
                     </button>
                   </div>
 
-                  <div className="border border-[#B7C8E0] bg-white rounded-xl p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1E36]">
+                  <div className="border border-[#B5CEBE] bg-white rounded-xl p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#14221B]">
                       <CheckCircle2 className="w-4 h-4" />
                       <span>Kelola Hasil Seleksi</span>
                     </div>
@@ -1450,7 +1450,7 @@ export function PanitiaDashboard({
                       value={decisionNote}
                       onChange={(e) => setDecisionNote(e.target.value)}
                       placeholder="Catatan hasil seleksi (opsional)..."
-                      className="w-full px-3 py-2 text-xs border border-[#B7C8E0] rounded-xl"
+                      className="w-full px-3 py-2 text-xs border border-[#B5CEBE] rounded-xl"
                     />
                     <div className="grid grid-cols-3 gap-1.5">
                       <button
@@ -1461,7 +1461,7 @@ export function PanitiaDashboard({
                           selectedDetail.applicant.status === 'PERLU_PERBAIKAN'
                         }
                         onClick={() => handleSelectionDecision('DITERIMA')}
-                        className="py-2 px-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-40 rounded-lg"
+                        className="py-2 px-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 rounded-lg"
                       >
                         Terima
                       </button>
@@ -1495,11 +1495,11 @@ export function PanitiaDashboard({
               </div>
 
               {/* Documents Review */}
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h3 className="text-base font-semibold text-[#0F1E36] mb-4">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h3 className="text-base font-semibold text-[#14221B] mb-4">
                   Pemeriksaan Dokumen Persyaratan
                 </h3>
-                <div className="divide-y divide-[#DCE6F3]">
+                <div className="divide-y divide-[#D4E4DA]">
                   {DOCUMENT_SLOTS.map((slot) => {
                     const doc = selectedDetail.applicant.documents.find(
                       (d) => d.docType === slot.type
@@ -1510,8 +1510,8 @@ export function PanitiaDashboard({
                         className="py-3 flex items-center justify-between gap-4 text-sm"
                       >
                         <div>
-                          <span className="font-medium text-[#0F1E36]">{slot.label}</span>
-                          <span className="text-xs text-[#3E526D] ml-2">
+                          <span className="font-medium text-[#14221B]">{slot.label}</span>
+                          <span className="text-xs text-[#4B5E53] ml-2">
                             ({slot.required ? 'Wajib' : 'Opsional'})
                           </span>
                         </div>
@@ -1519,13 +1519,13 @@ export function PanitiaDashboard({
                           <button
                             type="button"
                             onClick={() => setPreviewDoc(doc)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] border border-[#B7C8E0] bg-white rounded-xl hover:bg-[#102A56] hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#047857] border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#064E3B] hover:text-white transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Periksa Berkas ({doc.originalName})</span>
                           </button>
                         ) : (
-                          <span className="text-xs text-[#3E526D]">Belum diunggah</span>
+                          <span className="text-xs text-[#4B5E53]">Belum diunggah</span>
                         )}
                       </div>
                     );
@@ -1534,13 +1534,13 @@ export function PanitiaDashboard({
               </div>
 
               {/* Biodata Detail */}
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 space-y-5 shadow-sm">
-                <h3 className="text-base font-semibold text-[#0F1E36]">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 space-y-5 shadow-sm">
+                <h3 className="text-base font-semibold text-[#14221B]">
                   Rincian Biodata Lengkap (Bagian A–G)
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-                  <div className="border border-[#DCE6F3] bg-white rounded-xl p-4 space-y-1.5">
-                    <p className="font-semibold text-[#1D4ED8] mb-2">A. Data Pribadi</p>
+                  <div className="border border-[#D4E4DA] bg-white rounded-xl p-4 space-y-1.5">
+                    <p className="font-semibold text-[#047857] mb-2">A. Data Pribadi</p>
                     <p>Nama: {selectedDetail.applicant.biodata.pribadi.namaLengkap}</p>
                     <p>Panggilan: {selectedDetail.applicant.biodata.pribadi.namaPanggilan || '-'}</p>
                     <p>No. KK: {selectedDetail.applicant.biodata.pribadi.noKk || '-'}</p>
@@ -1549,8 +1549,8 @@ export function PanitiaDashboard({
                     </p>
                   </div>
 
-                  <div className="border border-[#DCE6F3] bg-white rounded-xl p-4 space-y-1.5">
-                    <p className="font-semibold text-[#1D4ED8] mb-2">B & C. Orang Tua / Wali</p>
+                  <div className="border border-[#D4E4DA] bg-white rounded-xl p-4 space-y-1.5">
+                    <p className="font-semibold text-[#047857] mb-2">B & C. Orang Tua / Wali</p>
                     <p>
                       Ayah: {selectedDetail.applicant.biodata.ayah.namaLengkap || '-'} ·{' '}
                       {selectedDetail.applicant.biodata.ayah.noHp || '-'}
@@ -1562,14 +1562,14 @@ export function PanitiaDashboard({
                     <p>WhatsApp Pendaftar: {selectedDetail.applicant.whatsapp}</p>
                   </div>
 
-                  <div className="border border-[#DCE6F3] bg-white rounded-xl p-4 space-y-1.5">
-                    <p className="font-semibold text-[#1D4ED8] mb-2">E & F. Alamat & Pendidikan</p>
+                  <div className="border border-[#D4E4DA] bg-white rounded-xl p-4 space-y-1.5">
+                    <p className="font-semibold text-[#047857] mb-2">E & F. Alamat & Pendidikan</p>
                     <p>Alamat: {selectedDetail.applicant.address}</p>
                     <p>Sekolah Asal: {selectedDetail.applicant.previousSchool}</p>
                   </div>
 
-                  <div className="border border-[#DCE6F3] bg-white rounded-xl p-4 space-y-1.5">
-                    <p className="font-semibold text-[#1D4ED8] mb-2">
+                  <div className="border border-[#D4E4DA] bg-white rounded-xl p-4 space-y-1.5">
+                    <p className="font-semibold text-[#047857] mb-2">
                       G. Kesehatan & Kebutuhan Khusus
                     </p>
                     <p>
@@ -1586,11 +1586,11 @@ export function PanitiaDashboard({
               </div>
 
               {/* Status History */}
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h3 className="text-base font-semibold text-[#0F1E36] mb-4">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h3 className="text-base font-semibold text-[#14221B] mb-4">
                   Riwayat Perbaikan & Verifikasi
                 </h3>
-                <div className="divide-y divide-[#DCE6F3]">
+                <div className="divide-y divide-[#D4E4DA]">
                   {(selectedDetail.applicant.statusHistory || []).map((h) => (
                     <div
                       key={h.id}
@@ -1599,13 +1599,13 @@ export function PanitiaDashboard({
                       <div>
                         <div className="flex items-center gap-2">
                           <StatusIndicator status={h.toStatus} compact />
-                          <span className="text-xs text-[#3E526D]">
+                          <span className="text-xs text-[#4B5E53]">
                             oleh {h.changedByName} ({h.changedByRole})
                           </span>
                         </div>
-                        {h.note && <p className="text-sm text-[#0F1E36] mt-1">{h.note}</p>}
+                        {h.note && <p className="text-sm text-[#14221B] mt-1">{h.note}</p>}
                       </div>
-                      <span className="text-xs font-mono tabular-nums text-[#3E526D]">
+                      <span className="text-xs font-mono tabular-nums text-[#4B5E53]">
                         {new Date(h.createdAt).toLocaleString('id-ID')}
                       </span>
                     </div>
@@ -1618,8 +1618,8 @@ export function PanitiaDashboard({
           {/* TAB 3: KELOLA PENGUMUMAN (CRUD) */}
           {tab === 'pengumuman' && (
             <div className="space-y-6">
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-[#0F1E36]">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-[#14221B]">
                   {editingAnn ? 'Edit Pengumuman' : 'Terbitkan Pengumuman Baru'}
                 </h2>
                 <form onSubmit={handleSubmitAnnouncement} className="mt-4 space-y-4">
@@ -1662,7 +1662,7 @@ export function PanitiaDashboard({
                     <button
                       type="submit"
                       disabled={annBusy}
-                      className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl shadow-sm"
+                      className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
                     >
                       {annBusy
                         ? 'Menyimpan...'
@@ -1678,7 +1678,7 @@ export function PanitiaDashboard({
                           setAnnTitle('');
                           setAnnContent('');
                         }}
-                        className="px-4 py-2.5 text-sm border border-[#B7C8E0] bg-white rounded-xl"
+                        className="px-4 py-2.5 text-sm border border-[#B5CEBE] bg-white rounded-xl"
                       >
                         Batal Edit
                       </button>
@@ -1687,21 +1687,21 @@ export function PanitiaDashboard({
                 </form>
               </div>
 
-              <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 space-y-4 shadow-sm">
-                <h3 className="text-base font-semibold text-[#0F1E36]">Daftar Pengumuman</h3>
-                <div className="divide-y divide-[#DCE6F3]">
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 className="text-base font-semibold text-[#14221B]">Daftar Pengumuman</h3>
+                <div className="divide-y divide-[#D4E4DA]">
                   {announcements.map((ann) => (
                     <div
                       key={ann.id}
                       className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                     >
                       <div>
-                        <p className="text-xs text-[#3E526D]">
-                          <span className="font-semibold text-[#1D4ED8]">{ann.category}</span> ·{' '}
+                        <p className="text-xs text-[#4B5E53]">
+                          <span className="font-semibold text-[#047857]">{ann.category}</span> ·{' '}
                           {ann.isActive ? 'Aktif Ditampilkan' : 'Disembunyikan'}
                         </p>
-                        <h4 className="text-base font-semibold text-[#0F1E36] mt-1">{ann.title}</h4>
-                        <p className="text-sm text-[#3E526D] mt-1 whitespace-pre-line">
+                        <h4 className="text-base font-semibold text-[#14221B] mt-1">{ann.title}</h4>
+                        <p className="text-sm text-[#4B5E53] mt-1 whitespace-pre-line">
                           {ann.content}
                         </p>
                       </div>
@@ -1714,7 +1714,7 @@ export function PanitiaDashboard({
                             setAnnCategory(ann.category);
                             setAnnContent(ann.content);
                           }}
-                          className="p-2 border border-[#B7C8E0] bg-white rounded-xl hover:bg-[#EEF4FB]"
+                          className="p-2 border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#EDF7F1]"
                           aria-label="Edit pengumuman"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -1725,7 +1725,7 @@ export function PanitiaDashboard({
                             await api.toggleAnnouncement(ann.id, !ann.isActive);
                             loadAnnouncements();
                           }}
-                          className="px-3 py-1.5 text-xs font-medium border border-[#B7C8E0] bg-white rounded-xl hover:bg-[#EEF4FB]"
+                          className="px-3 py-1.5 text-xs font-medium border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#EDF7F1]"
                         >
                           {ann.isActive ? 'Sembunyikan' : 'Aktifkan'}
                         </button>
@@ -1756,18 +1756,18 @@ export function PanitiaDashboard({
           {/* TAB 4: UBAH LOGO & PROFIL MADRASAH */}
           {tab === 'logo' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm space-y-5">
+              <div className="lg:col-span-5 bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm space-y-5">
                 <div>
-                  <h2 className="text-xl font-bold text-[#0F1E36]">Ubah Logo Madrasah</h2>
-                  <p className="text-sm text-[#3E526D] mt-1">
+                  <h2 className="text-xl font-bold text-[#14221B]">Ubah Logo Madrasah</h2>
+                  <p className="text-sm text-[#4B5E53] mt-1">
                     Logo ini otomatis tampil pada beranda PMB, header dasbor, dan kartu bukti
                     pendaftaran.
                   </p>
                 </div>
 
-                <div className="flex flex-col items-center justify-center p-6 bg-[#EEF4FB] border border-[#B7C8E0] rounded-2xl gap-4">
+                <div className="flex flex-col items-center justify-center p-6 bg-[#EDF7F1] border border-[#B5CEBE] rounded-2xl gap-4">
                   <SchoolLogo settings={schoolSettings} className="w-36 h-36 rounded-2xl" />
-                  <p className="text-xs text-[#3E526D]">
+                  <p className="text-xs text-[#4B5E53]">
                     {schoolSettings?.hasCustomLogo
                       ? 'Menggunakan logo kustom unggahan panitia'
                       : 'Menggunakan lambang bawaan madrasah'}
@@ -1775,7 +1775,7 @@ export function PanitiaDashboard({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl cursor-pointer shadow-sm">
+                  <label className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl cursor-pointer shadow-sm">
                     <ImagePlus className="w-4 h-4" />
                     <span>{logoUploading ? 'Mengunggah...' : 'Pilih & Unggah Logo (JPG/PNG)'}</span>
                     <input
@@ -1796,7 +1796,7 @@ export function PanitiaDashboard({
                       type="button"
                       disabled={logoUploading}
                       onClick={handleResetLogo}
-                      className="px-4 py-2.5 text-sm font-medium border border-[#B7C8E0] bg-white rounded-xl hover:bg-[#EEF4FB]"
+                      className="px-4 py-2.5 text-sm font-medium border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#EDF7F1]"
                     >
                       Reset Bawaan
                     </button>
@@ -1804,9 +1804,9 @@ export function PanitiaDashboard({
                 </div>
               </div>
 
-              <div className="lg:col-span-7 bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-[#0F1E36]">Identitas Madrasah</h2>
-                <p className="text-sm text-[#3E526D] mt-1">
+              <div className="lg:col-span-7 bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-[#14221B]">Identitas Madrasah</h2>
+                <p className="text-sm text-[#4B5E53] mt-1">
                   Perbarui nama instansi, keterangan program PMB, dan alamat yang tampil di portal
                   publik maupun bukti cetak.
                 </p>
@@ -1847,7 +1847,7 @@ export function PanitiaDashboard({
                   <button
                     type="submit"
                     disabled={logoUploading}
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl shadow-sm"
+                    className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
                   >
                     Simpan Identitas Madrasah
                   </button>
@@ -1874,7 +1874,7 @@ export function PanitiaDashboard({
                       type="button"
                       disabled={backupBusy}
                       onClick={handleConfirmRestore}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-60 rounded-xl"
+                      className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl"
                     >
                       {backupBusy ? 'Memulihkan Database...' : 'Ya, Pulihkan Data Sekarang'}
                     </button>
@@ -1892,22 +1892,22 @@ export function PanitiaDashboard({
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Backup Card */}
-                <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between space-y-5">
+                <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between space-y-5">
                   <div className="space-y-3">
-                    <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                    <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#047857]">
                       <Download className="w-4 h-4" />
                       <span>Cadangkan Sistem PMB</span>
                     </div>
-                    <h2 className="text-xl font-bold text-[#0F1E36]">Backup Seluruh Data (.json)</h2>
-                    <p className="text-sm text-[#3E526D] leading-relaxed">
+                    <h2 className="text-xl font-bold text-[#14221B]">Backup Seluruh Data (.json)</h2>
+                    <p className="text-sm text-[#4B5E53] leading-relaxed">
                       Mengunduh arsip cadangan lengkap berisi seluruh data calon murid, biodata
                       Bagian A–G, riwayat verifikasi, dokumen berkas persyaratan yang telah diunggah,
                       pengumuman, log aktivitas, serta identitas dan logo madrasah.
                     </p>
-                    <div className="bg-[#EEF4FB] border border-[#B7C8E0] rounded-xl p-4 text-xs text-[#3E526D] space-y-1">
+                    <div className="bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4 text-xs text-[#4B5E53] space-y-1">
                       <p>
                         Total pendaftar aktif saat ini:{' '}
-                        <strong className="font-mono text-[#0F1E36]">{stats.total} peserta</strong>
+                        <strong className="font-mono text-[#14221B]">{stats.total} peserta</strong>
                       </p>
                       <p>Format berkas: JSON terstruktur versi resmi PMB_ALMAARIF_BACKUP_V1</p>
                     </div>
@@ -1917,7 +1917,7 @@ export function PanitiaDashboard({
                     type="button"
                     disabled={backupBusy}
                     onClick={handleDownloadBackup}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-60 rounded-xl shadow-sm"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl shadow-sm"
                   >
                     <Download className="w-4 h-4" />
                     <span>{backupBusy ? 'Menyiapkan Backup...' : 'Unduh File Backup (.json)'}</span>
@@ -1925,14 +1925,14 @@ export function PanitiaDashboard({
                 </div>
 
                 {/* Restore Card */}
-                <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between space-y-5">
+                <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm flex flex-col justify-between space-y-5">
                   <div className="space-y-3">
                     <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
                       <Upload className="w-4 h-4" />
                       <span>Pemulihan Sistem PMB</span>
                     </div>
-                    <h2 className="text-xl font-bold text-[#0F1E36]">Restore Data dari Backup</h2>
-                    <p className="text-sm text-[#3E526D] leading-relaxed">
+                    <h2 className="text-xl font-bold text-[#14221B]">Restore Data dari Backup</h2>
+                    <p className="text-sm text-[#4B5E53] leading-relaxed">
                       Pilih file cadangan berformat <span className="font-mono">.json</span> yang
                       sebelumnya diunduh dari menu Backup untuk mengembalikan seluruh data pendaftar,
                       berkas dokumen, dan pengaturan madrasah secara utuh.
@@ -1943,8 +1943,8 @@ export function PanitiaDashboard({
                     </div>
                   </div>
 
-                  <label className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#102A56] bg-white hover:bg-[#E8F0FB] border-2 border-dashed border-[#8BAAD6] rounded-xl cursor-pointer transition-colors">
-                    <Upload className="w-4 h-4 text-[#1D4ED8]" />
+                  <label className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#064E3B] bg-white hover:bg-[#E8F2EC] border-2 border-dashed border-[#8BC4A4] rounded-xl cursor-pointer transition-colors">
+                    <Upload className="w-4 h-4 text-[#047857]" />
                     <span>Pilih File Backup (.json) untuk Restore</span>
                     <input
                       type="file"
@@ -1968,20 +1968,20 @@ export function PanitiaDashboard({
 
           {/* TAB 6: LOG AKTIVITAS */}
           {tab === 'log' && (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 space-y-4 shadow-sm">
               <div>
-                <h2 className="text-xl font-bold text-[#0F1E36]">
+                <h2 className="text-xl font-bold text-[#14221B]">
                   Catatan Aktivitas Penting Sistem
                 </h2>
-                <p className="text-sm text-[#3E526D]">
+                <p className="text-sm text-[#4B5E53]">
                   Rekaman audit transaksi pendaftaran, perubahan status, unggah berkas, backup/restore,
                   dan CRUD panitia.
                 </p>
               </div>
-              <div className="overflow-x-auto bg-white border border-[#DCE6F3] rounded-xl px-4">
+              <div className="overflow-x-auto bg-white border border-[#D4E4DA] rounded-xl px-4">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#DCE6F3] text-[#3E526D]">
+                    <tr className="border-b border-[#D4E4DA] text-[#4B5E53]">
                       <th className="py-2.5 pr-3">Waktu</th>
                       <th className="py-2.5 pr-3">Pengguna</th>
                       <th className="py-2.5 pr-3">Aksi</th>
@@ -1989,20 +1989,20 @@ export function PanitiaDashboard({
                       <th className="py-2.5">Keterangan</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF4FB]">
+                  <tbody className="divide-y divide-[#EDF7F1]">
                     {logs.map((l) => (
                       <tr key={l.id}>
-                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#3E526D] whitespace-nowrap">
+                        <td className="py-2.5 pr-3 font-mono tabular-nums text-[#4B5E53] whitespace-nowrap">
                           {new Date(l.createdAt).toLocaleString('id-ID')}
                         </td>
                         <td className="py-2.5 pr-3 font-mono whitespace-nowrap">
                           {l.username} ({l.role})
                         </td>
-                        <td className="py-2.5 pr-3 font-semibold text-[#1D4ED8] whitespace-nowrap">
+                        <td className="py-2.5 pr-3 font-semibold text-[#047857] whitespace-nowrap">
                           {l.action}
                         </td>
                         <td className="py-2.5 pr-3 font-mono whitespace-nowrap">{l.targetId}</td>
-                        <td className="py-2.5 text-[#0F1E36]">{l.detail}</td>
+                        <td className="py-2.5 text-[#14221B]">{l.detail}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -2013,10 +2013,10 @@ export function PanitiaDashboard({
 
           {/* TAB 7: KEAMANAN AKUN PANITIA */}
           {tab === 'password' && (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 max-w-xl shadow-sm">
-              <h2 className="text-xl font-bold text-[#0F1E36]">Ubah Kata Sandi Panitia</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
-                Username panitia aktif: <strong className="font-mono text-[#102A56]">{user.username}</strong>
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 max-w-xl shadow-sm">
+              <h2 className="text-xl font-bold text-[#14221B]">Ubah Kata Sandi Panitia</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
+                Username panitia aktif: <strong className="font-mono text-[#064E3B]">{user.username}</strong>
               </p>
 
               <form onSubmit={handleChangeAdminPassword} className="mt-6 space-y-4">
@@ -2056,7 +2056,7 @@ export function PanitiaDashboard({
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl shadow-sm"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
                 >
                   Simpan Kata Sandi Baru
                 </button>
@@ -2070,7 +2070,7 @@ export function PanitiaDashboard({
       <footer
         className={`${
           showLandscapePrint ? 'no-print' : ''
-        } shrink-0 border-t border-[#1E3A6E] bg-[#091832] py-3.5 px-6 text-center text-xs sm:text-sm text-blue-100`}
+        } shrink-0 border-t border-[#0B5A42] bg-[#052E23] py-3.5 px-6 text-center text-xs sm:text-sm text-emerald-100`}
       >
         <span>
           {schoolName} · <strong className="text-white">Developer by Panitia PMB 2027/2028</strong>
@@ -2079,16 +2079,16 @@ export function PanitiaDashboard({
 
       {/* PRINT-READY LANDSCAPE REPORT PREVIEW MODAL */}
       {showLandscapePrint && (
-        <div className="fixed inset-0 z-50 bg-[#091832]/85 backdrop-blur-sm overflow-y-auto p-4 md:p-8 print:static print:inset-auto print:bg-white print:p-0 print:overflow-visible">
+        <div className="fixed inset-0 z-50 bg-[#052E23]/85 backdrop-blur-sm overflow-y-auto p-4 md:p-8 print:static print:inset-auto print:bg-white print:p-0 print:overflow-visible">
           <style media="print">{`@page { size: A4 landscape; margin: 10mm; }`}</style>
 
           {/* Top Bar */}
-          <div className="no-print max-w-[1120px] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl px-5 py-3 shadow-md">
+          <div className="no-print max-w-[1120px] mx-auto mb-4 flex flex-wrap items-center justify-between gap-3 bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl px-5 py-3 shadow-md">
             <div>
-              <p className="text-sm font-bold text-[#0F1E36]">
+              <p className="text-sm font-bold text-[#14221B]">
                 Pratinjau Laporan Siap Cetak (Format A4 Landscape)
               </p>
-              <p className="text-xs text-[#3E526D]">
+              <p className="text-xs text-[#4B5E53]">
                 Menampilkan {printRows.length} data calon murid PMB 2027/2028.
               </p>
             </div>
@@ -2096,15 +2096,15 @@ export function PanitiaDashboard({
               <button
                 type="button"
                 onClick={handleExportLandscapePdf}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102A56] bg-white border border-[#B7C8E0] hover:bg-[#E8F0FB] rounded-xl"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl"
               >
-                <FileText className="w-4 h-4 text-[#1D4ED8]" />
+                <FileText className="w-4 h-4 text-[#047857]" />
                 <span>Unduh File PDF</span>
               </button>
               <button
                 type="button"
                 onClick={handlePrintLandscapePreview}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Landscape</span>
@@ -2115,7 +2115,7 @@ export function PanitiaDashboard({
                   document.body.classList.remove('print-landscape');
                   setShowLandscapePrint(false);
                 }}
-                className="p-2 text-[#3E526D] hover:text-[#0F1E36] border border-[#B7C8E0] bg-white rounded-xl"
+                className="p-2 text-[#4B5E53] hover:text-[#14221B] border border-[#B5CEBE] bg-white rounded-xl"
                 aria-label="Tutup pratinjau cetak"
               >
                 <X className="w-4 h-4" />
@@ -2124,23 +2124,23 @@ export function PanitiaDashboard({
           </div>
 
           {/* Printable Landscape Sheet */}
-          <div className="max-w-[1120px] mx-auto bg-white border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-lg print:max-w-none print:border-0 print:rounded-none print:shadow-none print:p-0">
+          <div className="max-w-[1120px] mx-auto bg-white border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-lg print:max-w-none print:border-0 print:rounded-none print:shadow-none print:p-0">
             {/* Kop Surat */}
-            <div className="flex items-center justify-between gap-6 pb-4 border-b-2 border-[#102A56]">
+            <div className="flex items-center justify-between gap-6 pb-4 border-b-2 border-[#064E3B]">
               <div className="flex items-center gap-4">
                 <SchoolLogo settings={schoolSettings} className="w-20 h-20 rounded-xl" />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#047857]">
                     Panitia Penerimaan Murid Baru (PMB) 2027/2028
                   </p>
-                  <h2 className="text-xl font-bold text-[#0F1E36]">{schoolName}</h2>
-                  <p className="text-xs text-[#3E526D]">{schoolSubtitle}</p>
-                  <p className="text-xs text-[#3E526D]">{schoolAddress}</p>
+                  <h2 className="text-xl font-bold text-[#14221B]">{schoolName}</h2>
+                  <p className="text-xs text-[#4B5E53]">{schoolSubtitle}</p>
+                  <p className="text-xs text-[#4B5E53]">{schoolAddress}</p>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm font-bold text-[#102A56]">REKAP DATA PENDAFTAR</p>
-                <p className="text-xs text-[#3E526D] mt-0.5">
+                <p className="text-sm font-bold text-[#064E3B]">REKAP DATA PENDAFTAR</p>
+                <p className="text-xs text-[#4B5E53] mt-0.5">
                   Dicetak: {new Date().toLocaleDateString('id-ID', {
                     day: 'numeric',
                     month: 'long',
@@ -2152,31 +2152,31 @@ export function PanitiaDashboard({
 
             {/* KPI Strip */}
             <div className="mt-4 grid grid-cols-5 gap-3 text-center">
-              <div className="border border-[#B7C8E0] bg-[#F8FAFE] rounded-lg py-2 px-3">
-                <p className="text-[11px] text-[#3E526D]">Total Pendaftar</p>
-                <p className="text-base font-bold font-mono text-[#102A56]">{printRows.length}</p>
+              <div className="border border-[#B5CEBE] bg-[#F6FAF7] rounded-lg py-2 px-3">
+                <p className="text-[11px] text-[#4B5E53]">Total Pendaftar</p>
+                <p className="text-base font-bold font-mono text-[#064E3B]">{printRows.length}</p>
               </div>
-              <div className="border border-[#B7C8E0] bg-[#F8FAFE] rounded-lg py-2 px-3">
-                <p className="text-[11px] text-[#3E526D]">Diajukan</p>
-                <p className="text-base font-bold font-mono text-[#1D4ED8]">
+              <div className="border border-[#B5CEBE] bg-[#F6FAF7] rounded-lg py-2 px-3">
+                <p className="text-[11px] text-[#4B5E53]">Diajukan</p>
+                <p className="text-base font-bold font-mono text-[#047857]">
                   {printRows.filter((r) => r.status === 'DIAJUKAN').length}
                 </p>
               </div>
-              <div className="border border-[#B7C8E0] bg-[#F8FAFE] rounded-lg py-2 px-3">
-                <p className="text-[11px] text-[#3E526D]">Terverifikasi</p>
-                <p className="text-base font-bold font-mono text-teal-700">
+              <div className="border border-[#B5CEBE] bg-[#F6FAF7] rounded-lg py-2 px-3">
+                <p className="text-[11px] text-[#4B5E53]">Terverifikasi</p>
+                <p className="text-base font-bold font-mono text-emerald-700">
                   {printRows.filter((r) => r.status === 'TERVERIFIKASI').length}
                 </p>
               </div>
-              <div className="border border-[#B7C8E0] bg-[#F8FAFE] rounded-lg py-2 px-3">
-                <p className="text-[11px] text-[#3E526D]">Diterima</p>
-                <p className="text-base font-bold font-mono text-teal-800">
+              <div className="border border-[#B5CEBE] bg-[#F6FAF7] rounded-lg py-2 px-3">
+                <p className="text-[11px] text-[#4B5E53]">Diterima</p>
+                <p className="text-base font-bold font-mono text-emerald-800">
                   {printRows.filter((r) => r.status === 'DITERIMA').length}
                 </p>
               </div>
-              <div className="border border-[#B7C8E0] bg-[#F8FAFE] rounded-lg py-2 px-3">
-                <p className="text-[11px] text-[#3E526D]">Pengisian Biodata</p>
-                <p className="text-base font-bold font-mono text-[#3E526D]">
+              <div className="border border-[#B5CEBE] bg-[#F6FAF7] rounded-lg py-2 px-3">
+                <p className="text-[11px] text-[#4B5E53]">Pengisian Biodata</p>
+                <p className="text-base font-bold font-mono text-[#4B5E53]">
                   {printRows.filter((r) => r.status === 'DRAFT').length}
                 </p>
               </div>
@@ -2186,57 +2186,57 @@ export function PanitiaDashboard({
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#102A56] text-white">
-                    <th className="py-2 px-2 border border-[#102A56] text-center">No</th>
-                    <th className="py-2 px-2 border border-[#102A56]">No. Daftar</th>
-                    <th className="py-2 px-2 border border-[#102A56]">NIK</th>
-                    <th className="py-2 px-2 border border-[#102A56]">Nama Calon Murid</th>
-                    <th className="py-2 px-2 border border-[#102A56]">Tempat, Tgl Lahir</th>
-                    <th className="py-2 px-2 border border-[#102A56] text-center">JK</th>
-                    <th className="py-2 px-2 border border-[#102A56]">Asal TK/RA/PAUD</th>
-                    <th className="py-2 px-2 border border-[#102A56]">WhatsApp</th>
-                    <th className="py-2 px-2 border border-[#102A56] text-center">Biodata</th>
-                    <th className="py-2 px-2 border border-[#102A56]">Status</th>
+                  <tr className="bg-[#064E3B] text-white">
+                    <th className="py-2 px-2 border border-[#064E3B] text-center">No</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">No. Daftar</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">NIK</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">Nama Calon Murid</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">Tempat, Tgl Lahir</th>
+                    <th className="py-2 px-2 border border-[#064E3B] text-center">JK</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">Asal TK/RA/PAUD</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">WhatsApp</th>
+                    <th className="py-2 px-2 border border-[#064E3B] text-center">Biodata</th>
+                    <th className="py-2 px-2 border border-[#064E3B]">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {printRows.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-6 text-center text-[#3E526D] border border-[#CBD5E1]">
+                      <td colSpan={10} className="py-6 text-center text-[#4B5E53] border border-[#B5CEBE]">
                         Belum ada data pendaftar untuk dicetak.
                       </td>
                     </tr>
                   ) : (
                     printRows.map((item, idx) => (
-                      <tr key={item.id} className={idx % 2 === 1 ? 'bg-[#F0F5FC]' : 'bg-white'}>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] text-center font-mono">
+                      <tr key={item.id} className={idx % 2 === 1 ? 'bg-[#EDF7F1]' : 'bg-white'}>
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] text-center font-mono">
                           {idx + 1}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] font-mono font-semibold text-[#102A56] whitespace-nowrap">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] font-mono font-semibold text-[#064E3B] whitespace-nowrap">
                           {item.registrationNumber}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] font-mono whitespace-nowrap">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] font-mono whitespace-nowrap">
                           {item.nik}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] font-medium text-[#0F1E36]">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] font-medium text-[#14221B]">
                           {item.fullName}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1]">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE]">
                           {item.birthPlace}, {item.birthDate}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] text-center">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] text-center">
                           {item.biodata.pribadi.jenisKelamin || '-'}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1]">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE]">
                           {item.previousSchool}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] font-mono whitespace-nowrap">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] font-mono whitespace-nowrap">
                           {item.whatsapp}
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] text-center font-mono">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] text-center font-mono">
                           {item.completionPercentage}%
                         </td>
-                        <td className="py-1.5 px-2 border border-[#CBD5E1] font-semibold">
+                        <td className="py-1.5 px-2 border border-[#B5CEBE] font-semibold">
                           {STATUS_META[item.status].label}
                         </td>
                       </tr>
@@ -2247,9 +2247,9 @@ export function PanitiaDashboard({
             </div>
 
             {/* Signature & Footnote */}
-            <div className="mt-6 pt-4 border-t border-[#CBD5E1] flex items-end justify-between text-xs text-[#3E526D]">
+            <div className="mt-6 pt-4 border-t border-[#B5CEBE] flex items-end justify-between text-xs text-[#4B5E53]">
               <span>
-                {schoolName} · <strong className="text-[#0F1E36]">Developer by Panitia PMB 2027/2028</strong>
+                {schoolName} · <strong className="text-[#14221B]">Developer by Panitia PMB 2027/2028</strong>
               </span>
               <div className="text-center pr-6">
                 <p>
@@ -2260,7 +2260,7 @@ export function PanitiaDashboard({
                     year: 'numeric',
                   })}
                 </p>
-                <p className="font-semibold text-[#0F1E36] mt-0.5">Ketua Panitia PMB 2027/2028</p>
+                <p className="font-semibold text-[#14221B] mt-0.5">Ketua Panitia PMB 2027/2028</p>
                 <div className="h-12" />
                 <p className="border-t border-[#64748B] px-6 pt-1">( ________________________ )</p>
               </div>

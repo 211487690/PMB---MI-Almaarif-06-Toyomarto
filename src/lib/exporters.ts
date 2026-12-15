@@ -195,34 +195,34 @@ export function exportApplicantsToExcel(
 
   // Styles:
   // 0: default
-  // 1: title bold 14pt navy
+  // 1: title bold 14pt emerald
   // 2: subtitle muted
-  // 3: table header (navy fill #102A56, white bold, thin border)
+  // 3: table header (emerald fill #064E3B, white bold, thin border)
   // 4: data cell normal + border
   // 5: data cell center + border
-  // 6: data cell zebra (#EEF4FB) + border
+  // 6: data cell zebra (#EDF7F1) + border
   // 7: data cell zebra center + border
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <fonts count="4">
-    <font><sz val="11"/><name val="Calibri"/><color rgb="FF0F1E36"/></font>
-    <font><b/><sz val="14"/><name val="Calibri"/><color rgb="FF102A56"/></font>
-    <font><sz val="10"/><name val="Calibri"/><color rgb="FF475569"/></font>
+    <font><sz val="11"/><name val="Calibri"/><color rgb="FF14221B"/></font>
+    <font><b/><sz val="14"/><name val="Calibri"/><color rgb="FF064E3B"/></font>
+    <font><sz val="10"/><name val="Calibri"/><color rgb="FF4B5E53"/></font>
     <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
   </fonts>
   <fills count="4">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF102A56"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEEF4FB"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF064E3B"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEDF7F1"/></patternFill></fill>
   </fills>
   <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>
     <border>
-      <left style="thin"><color rgb="FFCBD5E1"/></left>
-      <right style="thin"><color rgb="FFCBD5E1"/></right>
-      <top style="thin"><color rgb="FFCBD5E1"/></top>
-      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <left style="thin"><color rgb="FFB5CEBE"/></left>
+      <right style="thin"><color rgb="FFB5CEBE"/></right>
+      <top style="thin"><color rgb="FFB5CEBE"/></top>
+      <bottom style="thin"><color rgb="FFB5CEBE"/></bottom>
       <diagonal/>
     </border>
   </borders>
@@ -462,15 +462,15 @@ export function exportApplicantsToLandscapePdf(
     const isFirst = pIdx === 0;
     const isLast = pIdx === totalPages - 1;
 
-    // Top Navy Kop Banner
-    cmds.push('0.063 0.165 0.337 rg'); // #102A56
+    // Top Emerald Kop Banner
+    cmds.push('0.024 0.306 0.231 rg'); // #064E3B
     cmds.push(`${MARGIN_X} ${H - 86} ${TABLE_W} 56 re f`);
 
     cmds.push('1 1 1 rg');
     cmds.push('BT /F2 13 Tf');
     cmds.push(`${MARGIN_X + 16} ${H - 52} Td (${pdfText(schoolName.toUpperCase())}) Tj ET`);
 
-    cmds.push('0.82 0.89 0.98 rg');
+    cmds.push('0.82 0.96 0.90 rg');
     cmds.push('BT /F1 9 Tf');
     cmds.push(`${MARGIN_X + 16} ${H - 66} Td (${pdfText(schoolSubtitle)}) Tj ET`);
     cmds.push(`${MARGIN_X + 16} ${H - 78} Td (${pdfText(schoolAddress)}) Tj ET`);
@@ -500,13 +500,13 @@ export function exportApplicantsToLandscapePdf(
       const boxW = (TABLE_W - 24) / 5;
       kpis.forEach((kpi, kIdx) => {
         const bx = MARGIN_X + kIdx * (boxW + 6);
-        cmds.push('0.933 0.957 0.984 rg'); // #EEF4FB
+        cmds.push('0.929 0.969 0.945 rg'); // #EDF7F1
         cmds.push(`${bx} ${y - 34} ${boxW} 34 re f`);
-        cmds.push('0.725 0.80 0.89 RG 0.6 w');
+        cmds.push('0.710 0.808 0.745 RG 0.6 w');
         cmds.push(`${bx} ${y - 34} ${boxW} 34 re S`);
-        cmds.push('0.25 0.34 0.45 rg');
+        cmds.push('0.294 0.369 0.325 rg');
         cmds.push(`BT /F1 7.5 Tf ${bx + 8} ${y - 13} Td (${pdfText(kpi.title)}) Tj ET`);
-        cmds.push('0.063 0.165 0.337 rg');
+        cmds.push('0.024 0.306 0.231 rg');
         cmds.push(`BT /F2 11 Tf ${bx + 8} ${y - 27} Td (${pdfText(kpi.val)}) Tj ET`);
       });
       y -= 48;
@@ -514,7 +514,7 @@ export function exportApplicantsToLandscapePdf(
 
     // Table Header
     const headerH = 22;
-    cmds.push('0.114 0.306 0.847 rg'); // #1D4ED8
+    cmds.push('0.016 0.471 0.341 rg'); // #047857
     cmds.push(`${MARGIN_X} ${y - headerH} ${TABLE_W} ${headerH} re f`);
 
     let curX = MARGIN_X;
@@ -528,21 +528,21 @@ export function exportApplicantsToLandscapePdf(
     // Table Rows
     const rowH = 19;
     if (pageRows.length === 0) {
-      cmds.push('0.98 0.99 1 rg');
+      cmds.push('0.965 0.980 0.969 rg');
       cmds.push(`${MARGIN_X} ${y - 28} ${TABLE_W} 28 re f`);
-      cmds.push('0.8 0.84 0.9 RG 0.5 w');
+      cmds.push('0.71 0.81 0.75 RG 0.5 w');
       cmds.push(`${MARGIN_X} ${y - 28} ${TABLE_W} 28 re S`);
-      cmds.push('0.25 0.34 0.45 rg');
+      cmds.push('0.29 0.37 0.33 rg');
       cmds.push(`BT /F1 9 Tf ${MARGIN_X + 12} ${y - 18} Td (Belum ada data pendaftar untuk dicetak.) Tj ET`);
       y -= 28;
     } else {
       pageRows.forEach((item, rIdx) => {
         globalRowIndex += 1;
         const zebra = rIdx % 2 === 1;
-        cmds.push(zebra ? '0.941 0.961 0.988 rg' : '1 1 1 rg');
+        cmds.push(zebra ? '0.929 0.969 0.945 rg' : '1 1 1 rg');
         cmds.push(`${MARGIN_X} ${y - rowH} ${TABLE_W} ${rowH} re f`);
 
-        cmds.push('0.82 0.86 0.91 RG 0.4 w');
+        cmds.push('0.78 0.86 0.81 RG 0.4 w');
         cmds.push(`${MARGIN_X} ${y - rowH} ${TABLE_W} ${rowH} re S`);
 
         const vals = [
@@ -559,7 +559,7 @@ export function exportApplicantsToLandscapePdf(
         ];
 
         let cellX = MARGIN_X;
-        cmds.push('0.06 0.12 0.21 rg');
+        cmds.push('0.078 0.133 0.106 rg');
         columns.forEach((col, cIdx) => {
           const textVal = fitText(vals[cIdx], col.maxChars);
           cmds.push(`BT /F1 7.8 Tf ${cellX + 5} ${y - 13} Td (${pdfText(textVal)}) Tj ET`);
@@ -572,16 +572,16 @@ export function exportApplicantsToLandscapePdf(
 
     // Signature block on last page if space allows
     if (isLast && y > 110) {
-      cmds.push('0.15 0.23 0.35 rg');
+      cmds.push('0.08 0.13 0.11 rg');
       cmds.push(`BT /F1 8.5 Tf ${W - MARGIN_X - 185} ${y - 24} Td (Toyomarto, ${pdfText(printDate)}) Tj ET`);
       cmds.push(`BT /F2 8.5 Tf ${W - MARGIN_X - 185} ${y - 36} Td (Ketua Panitia PMB 2027/2028) Tj ET`);
       cmds.push(`BT /F1 8 Tf ${W - MARGIN_X - 185} ${y - 72} Td (........................................) Tj ET`);
     }
 
     // Footer bar on every page
-    cmds.push('0.78 0.83 0.90 RG 0.6 w');
+    cmds.push('0.71 0.81 0.75 RG 0.6 w');
     cmds.push(`${MARGIN_X} 34 m ${W - MARGIN_X} 34 l S`);
-    cmds.push('0.30 0.38 0.48 rg');
+    cmds.push('0.29 0.37 0.33 rg');
     cmds.push(
       `BT /F1 8 Tf ${MARGIN_X} 20 Td (${pdfText(schoolName)}  |  Developer by Panitia PMB 2027/2028) Tj ET`
     );

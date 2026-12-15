@@ -17,8 +17,8 @@ interface PublicPortalProps {
   onNavigateLogin: (prefillUsername?: string, tab?: 'PESERTA' | 'PANITIA') => void;
 }
 
-const HERO_IMG = '/src/assets/images/hero_abstract_pencil_1797319018789.jpg';
-const CLASSROOM_IMG = '/src/assets/images/learning_abstract_pencil_1797319019150.jpg';
+const HERO_IMG = '/assets/aistudio/Cheerful_Schoolyard_Learning_Group_95a2083b.png';
+const CLASSROOM_IMG = '/assets/aistudio/Cheerful_Schoolyard_Learning_Group_95a2083b.png';
 
 export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalProps) {
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
@@ -127,8 +127,8 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
 
   if (accountCreated) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#D5DFEE]">
-        <header className="no-print sticky top-0 z-30 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md">
+      <div className="min-h-screen flex flex-col bg-[#DCE8E0]">
+        <header className="no-print sticky top-0 z-30 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md">
           <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
             <div className="flex items-center gap-3.5 min-w-0">
               <SchoolLogo settings={schoolSettings} className="w-12 h-12 rounded-xl" />
@@ -136,7 +136,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                 {schoolName}
               </span>
             </div>
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-blue-100">
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-emerald-100">
               <button
                 type="button"
                 onClick={() => setAccountCreated(null)}
@@ -149,7 +149,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
               <button
                 type="button"
                 onClick={() => onNavigateLogin(accountCreated.username, 'PESERTA')}
-                className="px-4 py-2 text-sm font-semibold text-[#102A56] bg-white hover:bg-blue-50 rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-sm"
+                className="px-4 py-2 text-sm font-semibold text-[#064E3B] bg-white hover:bg-emerald-50 rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-sm"
               >
                 Masuk Portal Peserta
               </button>
@@ -168,43 +168,43 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-8 md:p-10 shadow-md"
+            className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-8 md:p-10 shadow-md"
           >
-            <div className="flex items-start gap-5 pb-6 border-b border-[#DCE6F3]">
+            <div className="flex items-start gap-5 pb-6 border-b border-[#D4E4DA]">
               <SchoolLogo settings={schoolSettings} className="w-20 h-20 rounded-2xl" />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#047857]">
                   Tahap 1 Selesai · Kartu Akun Resmi PMB
                 </p>
-                <h1 className="text-2xl md:text-3xl font-bold text-[#0F1E36] mt-1">
+                <h1 className="text-2xl md:text-3xl font-bold text-[#14221B] mt-1">
                   Informasi Akun Calon Murid
                 </h1>
-                <p className="text-sm text-[#3E526D] mt-1">{schoolName}</p>
+                <p className="text-sm text-[#4B5E53] mt-1">{schoolName}</p>
               </div>
             </div>
 
-            <div className="mt-6 bg-gradient-to-br from-[#EEF4FB] to-[#E2ECF8] border border-[#B7C8E0] rounded-xl p-6">
+            <div className="mt-6 bg-gradient-to-br from-[#EDF7F1] to-[#DFF0E6] border border-[#B5CEBE] rounded-xl p-6">
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <dt className="text-sm font-medium text-[#3E526D]">Nama Calon Murid</dt>
-                  <dd className="text-base font-semibold text-[#0F1E36] mt-1">
+                  <dt className="text-sm font-medium text-[#4B5E53]">Nama Calon Murid</dt>
+                  <dd className="text-base font-semibold text-[#14221B] mt-1">
                     {accountCreated.fullName}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-[#3E526D]">Nomor Pendaftaran</dt>
-                  <dd className="text-lg font-mono font-bold text-[#1D4ED8] tabular-nums mt-1">
+                  <dt className="text-sm font-medium text-[#4B5E53]">Nomor Pendaftaran</dt>
+                  <dd className="text-lg font-mono font-bold text-[#047857] tabular-nums mt-1">
                     {accountCreated.registrationNumber}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-[#3E526D]">Username Masuk</dt>
-                  <dd className="text-xl font-mono font-bold text-[#0F1E36] tabular-nums mt-1">
+                  <dt className="text-sm font-medium text-[#4B5E53]">Username Masuk</dt>
+                  <dd className="text-xl font-mono font-bold text-[#14221B] tabular-nums mt-1">
                     {accountCreated.username}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-[#3E526D]">
+                  <dt className="text-sm font-medium text-[#4B5E53]">
                     Kata Sandi Sementara (Sekali Tampil)
                   </dt>
                   <dd className="text-xl font-mono font-bold text-amber-800 tabular-nums mt-1 select-all">
@@ -230,11 +230,11 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
               <button
                 type="button"
                 onClick={handleCopyAccount}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB] text-[#0F1E36] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4 text-[#1D4ED8]" />
+                    <Check className="w-4 h-4 text-[#047857]" />
                     <span>Informasi Akun Disalin</span>
                   </>
                 ) : (
@@ -248,7 +248,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB] text-[#0F1E36] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 <Printer className="w-4 h-4" />
                 <span>Cetak Informasi Akun</span>
@@ -257,7 +257,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
               <button
                 type="button"
                 onClick={() => onNavigateLogin(accountCreated.username, 'PESERTA')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl transition-all ml-auto whitespace-nowrap shrink-0 shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl transition-all ml-auto whitespace-nowrap shrink-0 shadow-sm"
               >
                 <span>Masuk & Lengkapi Biodata</span>
                 <ArrowRight className="w-4 h-4" />
@@ -266,7 +266,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
           </motion.div>
         </main>
 
-        <footer className="no-print sticky bottom-0 z-20 border-t border-[#1E3A6E] bg-[#091832] py-4 px-6 text-center text-sm text-blue-100">
+        <footer className="no-print sticky bottom-0 z-20 border-t border-[#0B5A42] bg-[#052E23] py-4 px-6 text-center text-sm text-emerald-100">
           <span>
             {schoolName} · <strong className="text-white">Developer by Panitia PMB 2027/2028</strong>
           </span>
@@ -276,9 +276,9 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#D5DFEE]">
+    <div className="min-h-screen flex flex-col bg-[#DCE8E0]">
       {/* Static Gradient Header (3-Zone Top Bar) */}
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md">
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-8">
           <a
             href="#top"
@@ -288,7 +288,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
             <span className="truncate">{schoolName}</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-blue-100">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-emerald-100">
             <button
               type="button"
               onClick={() => scrollToSection('alur')}
@@ -323,7 +323,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
             <button
               type="button"
               onClick={() => scrollToSection('daftar-awal')}
-              className="px-4 py-2 text-sm font-semibold text-[#102A56] bg-white hover:bg-blue-50 rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-sm"
+              className="px-4 py-2 text-sm font-semibold text-[#064E3B] bg-white hover:bg-emerald-50 rounded-xl transition-colors whitespace-nowrap shrink-0 shadow-sm"
             >
               Daftar Sekarang
             </button>
@@ -335,23 +335,23 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
         {/* Hero Split Section */}
         <section className="max-w-6xl mx-auto px-6 pt-10 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-6 flex flex-col justify-between bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-8 md:p-10 shadow-md">
+            <div className="lg:col-span-6 flex flex-col justify-between bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-8 md:p-10 shadow-md">
               <div>
                 <div className="flex items-center gap-5 mb-6">
                   <SchoolLogo settings={schoolSettings} className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl" />
-                  <div className="text-sm text-[#3E526D] space-y-1">
-                    <p className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                  <div className="text-sm text-[#4B5E53] space-y-1">
+                    <p className="font-bold uppercase tracking-wider text-xs text-[#047857]">
                       PMB Resmi Madrasah Ibtidaiyah
                     </p>
-                    <p className="font-semibold text-[#0F1E36]">Tahun Pelajaran 2027/2028</p>
+                    <p className="font-semibold text-[#14221B]">Tahun Pelajaran 2027/2028</p>
                   </div>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl font-bold text-[#0F1E36] leading-[1.2] tracking-tight text-balance">
+                <h1 className="text-3xl sm:text-4xl font-bold text-[#14221B] leading-[1.2] tracking-tight text-balance">
                   Penerimaan Murid Baru {schoolName}
                 </h1>
 
-                <p className="mt-4 text-base text-[#3E526D] leading-relaxed">
+                <p className="mt-4 text-base text-[#4B5E53] leading-relaxed">
                   {schoolSettings?.subtitle ||
                     'Sistem pendaftaran PMB dua tahap yang tertib dan transparan.'}{' '}
                   Isi data awal untuk mendapatkan akun resmi, lengkapi biodata serta unggah berkas,
@@ -359,11 +359,11 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                 </p>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-[#DCE6F3] flex flex-wrap items-center gap-3">
+              <div className="mt-8 pt-6 border-t border-[#D4E4DA] flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => scrollToSection('daftar-awal')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
                 >
                   <span>Mulai Pendaftaran Awal</span>
                   <ArrowRight className="w-4 h-4" />
@@ -371,29 +371,29 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                 <button
                   type="button"
                   onClick={() => onNavigateLogin(undefined, 'PESERTA')}
-                  className="px-4 py-3 text-sm font-semibold text-[#102A56] bg-[#E8F0FB] hover:bg-[#DAE6F7] border border-[#B7C8E0] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  className="px-4 py-3 text-sm font-semibold text-[#064E3B] bg-[#E8F2EC] hover:bg-[#D7EAE0] border border-[#B5CEBE] rounded-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   Masuk Akun Peserta
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-[#B7C8E0] bg-white min-h-[300px] relative shadow-md">
+            <div className="lg:col-span-6 rounded-2xl overflow-hidden border border-[#B5CEBE] bg-white min-h-[340px] relative shadow-md">
               {!heroImgFailed ? (
                 <img
                   src={HERO_IMG}
-                  alt={`Ilustrasi sketsa pensil abstrak ${schoolName}`}
+                  alt={`Suasana belajar bersama peserta didik ${schoolName}`}
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center p-8 text-center text-[#102A56]">
+                <div className="w-full h-full flex items-center justify-center p-8 text-center text-[#064E3B]">
                   {schoolName}
                 </div>
               )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091832]/92 via-[#091832]/65 to-transparent p-6 text-white">
-                <p className="text-sm font-medium text-blue-100">{schoolAddress}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#052E23]/92 via-[#052E23]/65 to-transparent p-6 text-white">
+                <p className="text-sm font-medium text-emerald-100">{schoolAddress}</p>
                 <p className="text-base font-semibold mt-0.5">
                   Membentuk generasi berakhlakul karimah, cerdas, dan mandiri.
                 </p>
@@ -403,22 +403,22 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
 
           {/* 4-Column Operational Summary Strip */}
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-xl px-5 py-4 shadow-sm">
-              <p className="text-sm text-[#3E526D]">Tahun Pelajaran</p>
-              <p className="text-lg font-bold text-[#0F1E36] tabular-nums mt-0.5">2027 / 2028</p>
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-xl px-5 py-4 shadow-sm">
+              <p className="text-sm text-[#4B5E53]">Tahun Pelajaran</p>
+              <p className="text-lg font-bold text-[#14221B] tabular-nums mt-0.5">2027 / 2028</p>
             </div>
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-xl px-5 py-4 shadow-sm">
-              <p className="text-sm text-[#3E526D]">Format Nomor Daftar</p>
-              <p className="text-lg font-mono font-bold text-[#1D4ED8] tabular-nums mt-0.5">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-xl px-5 py-4 shadow-sm">
+              <p className="text-sm text-[#4B5E53]">Format Nomor Daftar</p>
+              <p className="text-lg font-mono font-bold text-[#047857] tabular-nums mt-0.5">
                 PMB-2027-XXXX
               </p>
             </div>
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-xl px-5 py-4 shadow-sm">
-              <p className="text-sm text-[#3E526D]">Metode Pendaftaran</p>
-              <p className="text-lg font-bold text-[#0F1E36] mt-0.5">Dua Tahap Terpadu</p>
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-xl px-5 py-4 shadow-sm">
+              <p className="text-sm text-[#4B5E53]">Metode Pendaftaran</p>
+              <p className="text-lg font-bold text-[#14221B] mt-0.5">Dua Tahap Terpadu</p>
             </div>
-            <div className="bg-gradient-to-br from-[#091832] via-[#102A56] to-[#1D4ED8] text-white rounded-xl px-5 py-4 shadow-md">
-              <p className="text-sm text-blue-100">Akses Panitia PMB</p>
+            <div className="bg-gradient-to-br from-[#064E3B] via-[#047857] to-[#059669] text-white rounded-xl px-5 py-4 shadow-md">
+              <p className="text-sm text-emerald-100">Akses Panitia PMB</p>
               <button
                 type="button"
                 onClick={() => onNavigateLogin(undefined, 'PANITIA')}
@@ -433,17 +433,17 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
         {/* Alur Pendaftaran Dua Tahap */}
         <section id="alur" className="max-w-6xl mx-auto px-6 py-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#B7C8E0] bg-white shadow-md">
+            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#B5CEBE] bg-white shadow-md">
               {!classroomImgFailed ? (
                 <img
                   src={CLASSROOM_IMG}
-                  alt="Ilustrasi goresan pensil abstrak pembelajaran"
+                  alt={`Kegiatan belajar kolaboratif ${schoolName}`}
                   referrerPolicy="no-referrer"
                   onError={() => setClassroomImgFailed(true)}
-                  className="w-full aspect-[4/3] object-cover"
+                  className="w-full aspect-[3/2] object-cover object-top"
                 />
               ) : (
-                <div className="w-full aspect-[4/3] bg-[#EEF4FB] flex items-center justify-center text-sm text-[#3E526D]">
+                <div className="w-full aspect-[3/2] bg-[#EDF7F1] flex items-center justify-center text-sm text-[#4B5E53]">
                   Alur Pendidikan PMB 2027/2028
                 </div>
               )}
@@ -451,40 +451,40 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
 
             <div className="lg:col-span-7 space-y-5">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-wider text-[#102A56]">
+                <p className="text-sm font-semibold uppercase tracking-wider text-[#064E3B]">
                   Mekanisme Pendaftaran
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#0F1E36] mt-1 text-balance">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#14221B] mt-1 text-balance">
                   Tiga Langkah Pendaftaran Calon Murid
                 </h2>
               </div>
 
-              <div className="divide-y divide-[#DCE6F3] border border-[#B7C8E0] bg-[#F8FAFE] rounded-2xl px-6 shadow-sm">
+              <div className="divide-y divide-[#D4E4DA] border border-[#B5CEBE] bg-[#F6FAF7] rounded-2xl px-6 shadow-sm">
                 <div className="py-5">
-                  <h3 className="text-base font-semibold text-[#0F1E36]">
+                  <h3 className="text-base font-semibold text-[#14221B]">
                     01. Pendaftaran Awal & Pembuatan Akun Otomatis
                   </h3>
-                  <p className="text-sm text-[#3E526D] mt-1 leading-relaxed">
+                  <p className="text-sm text-[#4B5E53] mt-1 leading-relaxed">
                     Isi 7 data pokok calon murid (NIK wajib 16 digit). Sistem otomatis menerbitkan
-                    nomor pendaftaran <span className="font-mono font-semibold text-[#1D4ED8]">PMB-2027-XXXX</span>{' '}
+                    nomor pendaftaran <span className="font-mono font-semibold text-[#047857]">PMB-2027-XXXX</span>{' '}
                     sebagai username dan kata sandi acak yang ditampilkan satu kali.
                   </p>
                 </div>
                 <div className="py-5">
-                  <h3 className="text-base font-semibold text-[#0F1E36]">
+                  <h3 className="text-base font-semibold text-[#14221B]">
                     02. Masuk Dasbor & Lengkapi Biodata (Bagian A–H)
                   </h3>
-                  <p className="text-sm text-[#3E526D] mt-1 leading-relaxed">
+                  <p className="text-sm text-[#4B5E53] mt-1 leading-relaxed">
                     Masuk menggunakan nomor pendaftaran dan ganti kata sandi sementara. Lengkapi data
                     pribadi, orang tua/wali, alamat, pendidikan asal, kesehatan, dan unggah dokumen
                     persyaratan. Gunakan Simpan Sementara kapan saja.
                   </p>
                 </div>
                 <div className="py-5">
-                  <h3 className="text-base font-semibold text-[#0F1E36]">
+                  <h3 className="text-base font-semibold text-[#14221B]">
                     03. Finalisasi Data, Verifikasi Panitia & Seleksi
                   </h3>
-                  <p className="text-sm text-[#3E526D] mt-1 leading-relaxed">
+                  <p className="text-sm text-[#4B5E53] mt-1 leading-relaxed">
                     Pratinjau seluruh data, centang pernyataan kebenaran, lalu kirim formulir final.
                     Panitia akan memverifikasi berkas dan menetapkan hasil seleksi.
                   </p>
@@ -496,15 +496,15 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
 
         {/* Formulir Tahap 1: Pendaftaran Awal */}
         <section id="daftar-awal" className="max-w-6xl mx-auto px-6 py-10">
-          <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-8 md:p-10 shadow-md">
+          <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-8 md:p-10 shadow-md">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wider text-[#1D4ED8]">
+              <p className="text-sm font-semibold uppercase tracking-wider text-[#047857]">
                 Tahap 1 · Formulir Publik
               </p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0F1E36] mt-1">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#14221B] mt-1">
                 Pendaftaran Awal Calon Murid
               </h2>
-              <p className="text-sm text-[#3E526D] mt-2 leading-relaxed">
+              <p className="text-sm text-[#4B5E53] mt-2 leading-relaxed">
                 Seluruh kolom wajib diisi sesuai Kartu Keluarga. Satu NIK hanya dapat didaftarkan
                 satu kali pada sistem PMB.
               </p>
@@ -525,7 +525,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                 <div className="md:col-span-2">
                   <label
                     htmlFor="reg-fullname"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     1. Nama Lengkap Calon Murid <span className="text-rose-700">*</span>
                   </label>
@@ -536,14 +536,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Sesuai Akta Kelahiran / Kartu Keluarga"
-                    className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="reg-birthplace"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     2. Tempat Lahir <span className="text-rose-700">*</span>
                   </label>
@@ -554,14 +554,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={birthPlace}
                     onChange={(e) => setBirthPlace(e.target.value)}
                     placeholder="Contoh: Malang"
-                    className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="reg-birthdate"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     3. Tanggal Lahir <span className="text-rose-700">*</span>
                   </label>
@@ -571,7 +571,7 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     required
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
-                    className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] tabular-nums"
+                    className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669] tabular-nums"
                   />
                 </div>
 
@@ -579,13 +579,13 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                   <div className="flex items-center justify-between mb-1.5">
                     <label
                       htmlFor="reg-nik"
-                      className="block text-sm font-medium text-[#0F1E36]"
+                      className="block text-sm font-medium text-[#14221B]"
                     >
                       4. NIK Calon Murid (16 Digit) <span className="text-rose-700">*</span>
                     </label>
                     <span
                       className={`text-xs font-mono tabular-nums ${
-                        nikClean.length === 16 ? 'text-[#1D4ED8] font-semibold' : 'text-[#3E526D]'
+                        nikClean.length === 16 ? 'text-[#047857] font-semibold' : 'text-[#4B5E53]'
                       }`}
                     >
                       {nikClean.length}/16 digit
@@ -600,14 +600,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={nikClean}
                     onChange={(e) => setNik(e.target.value.replace(/\D/g, '').slice(0, 16))}
                     placeholder="3507xxxxxxxxxxxx"
-                    className="w-full px-4 py-3 text-base font-mono tabular-nums bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base font-mono tabular-nums bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="reg-whatsapp"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     7. Nomor WhatsApp Orang Tua/Wali <span className="text-rose-700">*</span>
                   </label>
@@ -618,14 +618,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="Contoh: 081234567890"
-                    className="w-full px-4 py-3 text-base font-mono tabular-nums bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base font-mono tabular-nums bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
 
                 <div className="md:col-span-2">
                   <label
                     htmlFor="reg-school"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     6. Asal Sekolah (TK / RA / PAUD) <span className="text-rose-700">*</span>
                   </label>
@@ -636,14 +636,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={previousSchool}
                     onChange={(e) => setPreviousSchool(e.target.value)}
                     placeholder="Contoh: RA Muslimat NU 06 Toyomarto"
-                    className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
 
                 <div className="md:col-span-2">
                   <label
                     htmlFor="reg-address"
-                    className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                    className="block text-sm font-medium text-[#14221B] mb-1.5"
                   >
                     5. Alamat Lengkap <span className="text-rose-700">*</span>
                   </label>
@@ -654,20 +654,20 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Jalan / Dusun, RT/RW, Desa/Kelurahan, Kecamatan"
-                    className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                    className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#DCE6F3] flex flex-wrap items-center justify-between gap-4">
-                <p className="text-sm text-[#3E526D]">
+              <div className="pt-4 border-t border-[#D4E4DA] flex flex-wrap items-center justify-between gap-4">
+                <p className="text-sm text-[#4B5E53]">
                   Nomor pendaftaran dan kata sandi sementara langsung dibuat setelah pendaftaran
                   dikirim.
                 </p>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
                 >
                   <span>{submitting ? 'Memproses Pendaftaran...' : 'Kirim Pendaftaran Awal'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -680,20 +680,20 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
         {/* Pengumuman Panitia */}
         <section id="pengumuman" className="max-w-6xl mx-auto px-6 py-10 pb-14">
           <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wider text-[#102A56]">
+            <p className="text-sm font-semibold uppercase tracking-wider text-[#064E3B]">
               Papan Informasi Resmi
             </p>
-            <h2 className="text-2xl font-bold text-[#0F1E36] mt-1">
+            <h2 className="text-2xl font-bold text-[#14221B] mt-1">
               Pengumuman Panitia PMB 2027/2028
             </h2>
           </div>
 
           {loadingAnnouncements ? (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 text-sm text-[#3E526D]">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 text-sm text-[#4B5E53]">
               Memuat informasi pengumuman...
             </div>
           ) : announcements.length === 0 ? (
-            <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 text-sm text-[#3E526D]">
+            <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 text-sm text-[#4B5E53]">
               Belum ada pengumuman aktif saat ini.
             </div>
           ) : (
@@ -701,11 +701,11 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
               {announcements.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 flex flex-col justify-between shadow-sm"
+                  className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 flex flex-col justify-between shadow-sm"
                 >
                   <div>
-                    <div className="text-xs text-[#3E526D] flex items-center gap-2">
-                      <span className="font-semibold text-[#1D4ED8]">{item.category}</span>
+                    <div className="text-xs text-[#4B5E53] flex items-center gap-2">
+                      <span className="font-semibold text-[#047857]">{item.category}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">
                         {new Date(item.createdAt).toLocaleDateString('id-ID', {
@@ -715,12 +715,12 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
                         })}
                       </span>
                     </div>
-                    <h3 className="text-lg font-semibold text-[#0F1E36] mt-2">{item.title}</h3>
-                    <p className="text-sm text-[#3E526D] mt-2 leading-relaxed whitespace-pre-line">
+                    <h3 className="text-lg font-semibold text-[#14221B] mt-2">{item.title}</h3>
+                    <p className="text-sm text-[#4B5E53] mt-2 leading-relaxed whitespace-pre-line">
                       {item.content}
                     </p>
                   </div>
-                  <p className="text-xs text-[#3E526D] mt-4 pt-3 border-t border-[#DCE6F3]">
+                  <p className="text-xs text-[#4B5E53] mt-4 pt-3 border-t border-[#D4E4DA]">
                     Diterbitkan oleh {item.createdByName}
                   </p>
                 </article>
@@ -731,14 +731,14 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
       </main>
 
       {/* Static Bottom Footer */}
-      <footer className="sticky bottom-0 z-20 border-t border-[#1E3A6E] bg-[#091832] py-3.5 px-6 text-blue-100">
+      <footer className="sticky bottom-0 z-20 border-t border-[#0B5A42] bg-[#052E23] py-3.5 px-6 text-emerald-100">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm">
           <span className="font-medium text-white">{schoolName} · PMB 2027/2028</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => onNavigateLogin(undefined, 'PANITIA')}
-              className="text-blue-200 hover:text-white hover:underline font-medium"
+              className="text-emerald-200 hover:text-white hover:underline font-medium"
             >
               Portal Panitia
             </button>

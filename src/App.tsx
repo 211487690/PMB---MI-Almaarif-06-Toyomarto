@@ -47,7 +47,7 @@ export default function App() {
 
   if (checkingSession) {
     return (
-      <div className="min-h-screen bg-[#D5DFEE] flex items-center justify-center text-base font-medium text-[#0F1E36]">
+      <div className="min-h-screen bg-[#DCE8E0] flex items-center justify-center text-base font-medium text-[#14221B]">
         Memuat sistem PMB MI Almaarif 06 Toyomarto...
       </div>
     );

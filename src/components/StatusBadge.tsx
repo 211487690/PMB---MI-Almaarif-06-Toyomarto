@@ -11,9 +11,9 @@ export function StatusIndicator({ status, compact = false }: StatusIndicatorProp
 
   const toneClasses: Record<string, string> = {
     neutral: 'text-slate-700',
-    blue: 'text-[#1D4ED8]',
+    blue: 'text-teal-700',
     amber: 'text-amber-800',
-    emerald: 'text-teal-800',
+    emerald: 'text-emerald-800',
     crimson: 'text-rose-800',
   };
 

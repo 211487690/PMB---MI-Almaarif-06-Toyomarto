@@ -55,8 +55,8 @@ export function ForcePasswordChangeView({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#D5DFEE]">
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md">
+    <div className="min-h-screen flex flex-col bg-[#DCE8E0]">
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
           <div className="flex items-center gap-3.5 min-w-0">
             <SchoolLogo settings={schoolSettings} className="w-12 h-12 rounded-xl" />
@@ -67,7 +67,7 @@ export function ForcePasswordChangeView({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-100 hover:text-white shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-100 hover:text-white shrink-0"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar</span>
@@ -76,21 +76,21 @@ export function ForcePasswordChangeView({
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-10">
-        <div className="w-full max-w-md bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-8 shadow-md">
-          <div className="flex items-center gap-4 mb-5 pb-4 border-b border-[#DCE6F3]">
+        <div className="w-full max-w-md bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-8 shadow-md">
+          <div className="flex items-center gap-4 mb-5 pb-4 border-b border-[#D4E4DA]">
             <SchoolLogo settings={schoolSettings} className="w-14 h-14 rounded-2xl" />
             <div>
               <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
                 <KeyRound className="w-4 h-4" />
                 <span>Wajib Ganti Kata Sandi Login Pertama</span>
               </div>
-              <h1 className="text-xl font-bold text-[#0F1E36] mt-0.5">Perbarui Kata Sandi Akun</h1>
+              <h1 className="text-xl font-bold text-[#14221B] mt-0.5">Perbarui Kata Sandi Akun</h1>
             </div>
           </div>
 
-          <p className="text-sm text-[#3E526D] leading-relaxed">
-            Selamat datang, <strong className="text-[#0F1E36]">{user.fullName}</strong> (
-            <span className="font-mono font-semibold text-[#102A56]">{user.username}</span>).
+          <p className="text-sm text-[#4B5E53] leading-relaxed">
+            Selamat datang, <strong className="text-[#14221B]">{user.fullName}</strong> (
+            <span className="font-mono font-semibold text-[#064E3B]">{user.username}</span>).
             Silakan ganti kata sandi sementara Anda sebelum mengisi biodata PMB.
           </p>
 
@@ -106,7 +106,7 @@ export function ForcePasswordChangeView({
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+              <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                 Kata Sandi Sementara Saat Ini
               </label>
               <input
@@ -114,12 +114,12 @@ export function ForcePasswordChangeView({
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+              <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                 Kata Sandi Baru (Min. 8 karakter, huruf & angka)
               </label>
               <input
@@ -127,12 +127,12 @@ export function ForcePasswordChangeView({
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#0F1E36] mb-1.5">
+              <label className="block text-sm font-medium text-[#14221B] mb-1.5">
                 Konfirmasi Kata Sandi Baru
               </label>
               <input
@@ -140,14 +140,14 @@ export function ForcePasswordChangeView({
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all shadow-sm"
+              className="w-full py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all shadow-sm"
             >
               {loading ? 'Menyimpan Kata Sandi...' : 'Simpan Kata Sandi & Masuk Dasbor'}
             </button>
@@ -155,7 +155,7 @@ export function ForcePasswordChangeView({
         </div>
       </main>
 
-      <footer className="sticky bottom-0 z-20 border-t border-[#1E3A6E] bg-[#091832] py-4 px-6 text-center text-sm text-blue-100">
+      <footer className="sticky bottom-0 z-20 border-t border-[#0B5A42] bg-[#052E23] py-4 px-6 text-center text-sm text-emerald-100">
         <span className="font-medium text-white">Developer by Panitia PMB 2027/2028</span>
       </footer>
     </div>

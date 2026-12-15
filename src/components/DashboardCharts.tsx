@@ -24,15 +24,15 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
     const draftCount = applicants.filter((a) => a.status === 'DRAFT').length;
     return [
       { key: 'DRAFT', label: 'Pengisian Biodata', count: draftCount, color: '#64748B' },
-      { key: 'DIAJUKAN', label: 'Diajukan', count: stats.diajukan, color: '#2563EB' },
+      { key: 'DIAJUKAN', label: 'Diajukan', count: stats.diajukan, color: '#0D9488' },
       {
         key: 'PERLU_PERBAIKAN',
         label: 'Perlu Perbaikan',
         count: stats.perluPerbaikan,
         color: '#D97706',
       },
-      { key: 'TERVERIFIKASI', label: 'Terverifikasi', count: stats.terverifikasi, color: '#0284C7' },
-      { key: 'DITERIMA', label: 'Diterima', count: stats.diterima, color: '#059669' },
+      { key: 'TERVERIFIKASI', label: 'Terverifikasi', count: stats.terverifikasi, color: '#10B981' },
+      { key: 'DITERIMA', label: 'Diterima', count: stats.diterima, color: '#047857' },
       { key: 'CADANGAN', label: 'Cadangan', count: stats.cadangan, color: '#F59E0B' },
       { key: 'TIDAK_DITERIMA', label: 'Belum Diterima', count: stats.tidakDiterima, color: '#DC2626' },
     ];
@@ -65,8 +65,8 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
     const buckets = [
       { label: '0% – 39%', count: 0, gradient: 'from-slate-400 to-slate-500' },
       { label: '40% – 69%', count: 0, gradient: 'from-amber-400 to-amber-500' },
-      { label: '70% – 99%', count: 0, gradient: 'from-sky-500 to-blue-600' },
-      { label: '100% Lengkap', count: 0, gradient: 'from-[#0A192F] via-[#102A56] to-[#1D4ED8]' },
+      { label: '70% – 99%', count: 0, gradient: 'from-teal-500 to-emerald-500' },
+      { label: '100% Lengkap', count: 0, gradient: 'from-[#064E3B] via-[#047857] to-[#059669]' },
     ];
     for (const a of applicants) {
       if (a.completionPercentage < 40) buckets[0].count += 1;
@@ -105,29 +105,29 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
     <div className="space-y-6">
       {/* Top KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-[#091832] via-[#102A56] to-[#1D4ED8] text-white rounded-2xl p-5 shadow-md">
-          <p className="text-sm text-blue-100 font-medium">Total Pendaftar</p>
+        <div className="bg-gradient-to-br from-[#064E3B] via-[#047857] to-[#059669] text-white rounded-2xl p-5 shadow-md">
+          <p className="text-sm text-emerald-100 font-medium">Total Pendaftar</p>
           <p className="text-3xl font-bold tabular-nums mt-1">{stats.total}</p>
-          <p className="text-xs text-blue-200 mt-2">Terdaftar pada Tahap 1</p>
+          <p className="text-xs text-emerald-200 mt-2">Terdaftar pada Tahap 1</p>
         </div>
-        <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-5 shadow-sm">
-          <p className="text-sm text-[#3E526E] font-medium">Menunggu Verifikasi</p>
-          <p className="text-3xl font-bold text-[#1D4ED8] tabular-nums mt-1">{stats.diajukan}</p>
-          <p className="text-xs text-[#4C617D] mt-2">Siap diperiksa panitia</p>
+        <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-5 shadow-sm">
+          <p className="text-sm text-[#4B5E53] font-medium">Menunggu Verifikasi</p>
+          <p className="text-3xl font-bold text-[#0D9488] tabular-nums mt-1">{stats.diajukan}</p>
+          <p className="text-xs text-[#556B5E] mt-2">Siap diperiksa panitia</p>
         </div>
-        <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-5 shadow-sm">
-          <p className="text-sm text-[#3E526E] font-medium">Belum Lengkapi Biodata</p>
+        <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-5 shadow-sm">
+          <p className="text-sm text-[#4B5E53] font-medium">Belum Lengkapi Biodata</p>
           <p className="text-3xl font-bold text-amber-700 tabular-nums mt-1">
             {stats.belumLengkap}
           </p>
-          <p className="text-xs text-[#4C617D] mt-2">Masih pengisian draf</p>
+          <p className="text-xs text-[#556B5E] mt-2">Masih pengisian draf</p>
         </div>
-        <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-5 shadow-sm">
-          <p className="text-sm text-[#3E526E] font-medium">Terverifikasi & Diterima</p>
+        <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-5 shadow-sm">
+          <p className="text-sm text-[#4B5E53] font-medium">Terverifikasi & Diterima</p>
           <p className="text-3xl font-bold text-[#059669] tabular-nums mt-1">
             {stats.terverifikasi + stats.diterima}
           </p>
-          <p className="text-xs text-[#4C617D] mt-2">
+          <p className="text-xs text-[#556B5E] mt-2">
             {stats.diterima} diterima · {stats.terverifikasi} terverifikasi
           </p>
         </div>
@@ -136,11 +136,11 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Donut Chart: Status Pendaftaran */}
-        <div className="lg:col-span-6 bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-          <h3 className="text-base font-semibold text-[#0F1E36]">
+        <div className="lg:col-span-6 bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+          <h3 className="text-base font-semibold text-[#14221B]">
             Diagram Status Pendaftaran
           </h3>
-          <p className="text-sm text-[#3E526E] mt-0.5">
+          <p className="text-sm text-[#4B5E53] mt-0.5">
             Distribusi pendaftar berdasarkan tahapan proses PMB saat ini.
           </p>
 
@@ -152,7 +152,7 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
                   cy="80"
                   r={donutRadius}
                   fill="none"
-                  stroke="#DCE6F3"
+                  stroke="#D4E4DA"
                   strokeWidth="22"
                 />
                 {donutArcs.map((arc) => (
@@ -173,10 +173,10 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
                 ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-                <span className="text-2xl font-bold tabular-nums text-[#0F1E36]">
+                <span className="text-2xl font-bold tabular-nums text-[#14221B]">
                   {activeHover ? activeHover.count : totalCount}
                 </span>
-                <span className="text-xs text-[#3E526E] leading-tight">
+                <span className="text-xs text-[#4B5E53] leading-tight">
                   {activeHover ? `${activeHover.label} (${activeHover.percent}%)` : 'Total Pendaftar'}
                 </span>
               </div>
@@ -190,16 +190,16 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
                     key={seg.key}
                     onMouseEnter={() => setHoveredSlice(seg.key)}
                     onMouseLeave={() => setHoveredSlice(null)}
-                    className="flex items-center justify-between text-sm px-2 py-1 rounded-lg hover:bg-[#E7EFFA] transition-colors cursor-default"
+                    className="flex items-center justify-between text-sm px-2 py-1 rounded-lg hover:bg-[#E8F2EC] transition-colors cursor-default"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
                         className="w-3 h-3 rounded-sm shrink-0"
                         style={{ backgroundColor: seg.color }}
                       />
-                      <span className="text-[#0F1E36] truncate">{seg.label}</span>
+                      <span className="text-[#14221B] truncate">{seg.label}</span>
                     </div>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#0F1E36] shrink-0">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#14221B] shrink-0">
                       {seg.count} ({pct}%)
                     </span>
                   </div>
@@ -211,20 +211,20 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
 
         {/* Bar Charts: Kelengkapan Biodata & Asal Sekolah */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-            <h3 className="text-base font-semibold text-[#0F1E36]">
+          <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+            <h3 className="text-base font-semibold text-[#14221B]">
               Statistik Kelengkapan Biodata & Berkas
             </h3>
             <div className="mt-4 space-y-3.5">
               {completionBuckets.map((b) => (
                 <div key={b.label} className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span className="font-medium text-[#0F1E36]">{b.label}</span>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8]">
+                    <span className="font-medium text-[#14221B]">{b.label}</span>
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#047857]">
                       {b.count} pendaftar
                     </span>
                   </div>
-                  <div className="h-3 bg-[#DCE6F3] rounded-full overflow-hidden">
+                  <div className="h-3 bg-[#D4E4DA] rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${b.count === 0 ? 0 : Math.max(b.widthPct, 6)}%` }}
@@ -237,12 +237,12 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
             </div>
           </div>
 
-          <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 shadow-sm">
-            <h3 className="text-base font-semibold text-[#0F1E36]">
+          <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm">
+            <h3 className="text-base font-semibold text-[#14221B]">
               Sebaran Asal Sekolah (TK / RA / PAUD)
             </h3>
             {schoolBreakdown.length === 0 ? (
-              <p className="text-sm text-[#3E526E] mt-3">
+              <p className="text-sm text-[#4B5E53] mt-3">
                 Belum ada data pendaftar untuk ditampilkan.
               </p>
             ) : (
@@ -250,14 +250,14 @@ export function DashboardCharts({ applicants, stats }: DashboardChartsProps) {
                 {schoolBreakdown.map((item) => (
                   <div key={item.name} className="space-y-1">
                     <div className="flex justify-between text-sm gap-3">
-                      <span className="text-[#0F1E36] truncate">{item.name}</span>
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] shrink-0">
+                      <span className="text-[#14221B] truncate">{item.name}</span>
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[#047857] shrink-0">
                         {item.count} anak
                       </span>
                     </div>
-                    <div className="h-2.5 bg-[#DCE6F3] rounded-full overflow-hidden">
+                    <div className="h-2.5 bg-[#D4E4DA] rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#102A56] via-[#1D4ED8] to-[#3B82F6]"
+                        className="h-full rounded-full bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#10B981]"
                         style={{ width: `${item.pct}%` }}
                       />
                     </div>

@@ -53,16 +53,16 @@ export function DocumentPreviewModal({ doc, onClose }: DocumentPreviewModalProps
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0A192F]/70 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#052E23]/75 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`Pratinjau ${doc.originalName}`}
     >
-      <div className="bg-white border border-[#B7C8E0] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
-        <div className="px-6 py-4 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white flex items-center justify-between gap-4">
+      <div className="bg-white border border-[#B5CEBE] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
+        <div className="px-6 py-4 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h3 className="text-base font-semibold truncate">{doc.originalName}</h3>
-            <p className="text-xs text-blue-100 tabular-nums">
+            <p className="text-xs text-emerald-100 tabular-nums">
               {(doc.fileSize / 1024).toFixed(0)} KB · {doc.mimeType}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function DocumentPreviewModal({ doc, onClose }: DocumentPreviewModalProps
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg text-blue-100 hover:text-white hover:bg-white/15"
+              className="p-2 rounded-lg text-emerald-100 hover:text-white hover:bg-white/15"
               aria-label="Tutup pratinjau"
             >
               <X className="w-5 h-5" />
@@ -88,9 +88,9 @@ export function DocumentPreviewModal({ doc, onClose }: DocumentPreviewModalProps
           </div>
         </div>
 
-        <div className="flex-1 bg-[#D5DFEE] overflow-auto p-6 flex items-center justify-center min-h-[380px]">
+        <div className="flex-1 bg-[#DCE8E0] overflow-auto p-6 flex items-center justify-center min-h-[380px]">
           {loading ? (
-            <div className="flex items-center gap-2 text-sm text-[#3E526E]">
+            <div className="flex items-center gap-2 text-sm text-[#4B5E53]">
               <Loader2 className="w-5 h-5 animate-spin" />
               <span>Memuat dokumen...</span>
             </div>
@@ -102,21 +102,21 @@ export function DocumentPreviewModal({ doc, onClose }: DocumentPreviewModalProps
             <img
               src={blobUrl}
               alt={doc.originalName}
-              className="max-w-full max-h-[70vh] object-contain rounded-lg border border-[#B7C8E0] bg-white"
+              className="max-w-full max-h-[70vh] object-contain rounded-lg border border-[#B5CEBE] bg-white"
             />
           ) : blobUrl ? (
             <div className="w-full h-[70vh] flex flex-col gap-3">
               <iframe
                 src={blobUrl}
                 title={doc.originalName}
-                className="w-full flex-1 rounded-lg border border-[#B7C8E0] bg-white"
+                className="w-full flex-1 rounded-lg border border-[#B5CEBE] bg-white"
               />
               <div className="text-center">
                 <a
                   href={blobUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D4ED8] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#047857] hover:underline"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Buka PDF di tab baru jika pratinjau tidak tampil</span>

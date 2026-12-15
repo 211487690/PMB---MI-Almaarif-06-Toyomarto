@@ -28,16 +28,16 @@ export function ConfirmationCard({
     { wrap: string; iconWrap: string; title: string; desc: string }
   > = {
     success: {
-      wrap: 'bg-gradient-to-r from-[#EFF6FF] via-white to-[#DBEAFE]/70 border-[#93C5FD] shadow-sm',
-      iconWrap: 'bg-gradient-to-br from-[#091832] via-[#102A56] to-[#1D4ED8] text-white',
-      title: 'text-[#0A192F]',
-      desc: 'text-[#1E3A8A]',
+      wrap: 'bg-gradient-to-r from-emerald-50 via-white to-emerald-100/70 border-emerald-300 shadow-sm',
+      iconWrap: 'bg-gradient-to-br from-[#064E3B] via-[#047857] to-[#059669] text-white',
+      title: 'text-[#14221B]',
+      desc: 'text-emerald-900',
     },
     info: {
-      wrap: 'bg-gradient-to-r from-[#F0F7FF] via-white to-[#E0ECFA] border-[#93C5FD] shadow-sm',
-      iconWrap: 'bg-gradient-to-br from-[#102A56] to-[#0284C7] text-white',
-      title: 'text-[#0A192F]',
-      desc: 'text-[#1E40AF]',
+      wrap: 'bg-gradient-to-r from-teal-50 via-white to-emerald-50/70 border-teal-300 shadow-sm',
+      iconWrap: 'bg-gradient-to-br from-[#0F766E] to-[#0D9488] text-white',
+      title: 'text-[#14221B]',
+      desc: 'text-teal-900',
     },
     warning: {
       wrap: 'bg-gradient-to-r from-amber-50 via-white to-orange-50/50 border-amber-300 shadow-sm',
@@ -91,7 +91,7 @@ export function ConfirmationCard({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#3E526E] hover:text-[#0F1E36] hover:bg-black/5 shrink-0"
+                className="p-1.5 rounded-lg text-[#4B5E53] hover:text-[#14221B] hover:bg-black/5 shrink-0"
                 aria-label="Tutup kartu konfirmasi"
               >
                 <X className="w-4 h-4" />

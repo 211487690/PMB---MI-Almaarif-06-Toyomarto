@@ -62,8 +62,8 @@ export function LoginView({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#D5DFEE]">
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-md">
+    <div className="min-h-screen flex flex-col bg-[#DCE8E0]">
+      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
           <div className="flex items-center gap-3.5 min-w-0">
             <SchoolLogo settings={schoolSettings} className="w-12 h-12 rounded-xl" />
@@ -74,7 +74,7 @@ export function LoginView({
           <button
             type="button"
             onClick={onBackPublic}
-            className="inline-flex items-center gap-2 text-sm font-medium text-blue-100 hover:text-white whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-100 hover:text-white whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Beranda</span>
@@ -83,18 +83,18 @@ export function LoginView({
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-10">
-        <div className="w-full max-w-md bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-8 shadow-md">
-          <div className="flex items-center gap-4 mb-6 pb-5 border-b border-[#DCE6F3]">
+        <div className="w-full max-w-md bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-8 shadow-md">
+          <div className="flex items-center gap-4 mb-6 pb-5 border-b border-[#D4E4DA]">
             <SchoolLogo settings={schoolSettings} className="w-16 h-16 rounded-2xl" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#047857]">
                 Portal Resmi PMB
               </p>
-              <p className="text-base font-bold text-[#0F1E36]">{schoolName}</p>
+              <p className="text-base font-bold text-[#14221B]">{schoolName}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-[#E5EEF9] rounded-xl mb-6">
+          <div className="flex items-center gap-1 p-1 bg-[#E4F0E9] rounded-xl mb-6">
             <button
               type="button"
               onClick={() => {
@@ -103,8 +103,8 @@ export function LoginView({
               }}
               className={`flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 tab === 'PESERTA'
-                  ? 'bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-sm'
-                  : 'text-[#3E526D] hover:text-[#0F1E36]'
+                  ? 'bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-sm'
+                  : 'text-[#4B5E53] hover:text-[#14221B]'
               }`}
             >
               Masuk Peserta
@@ -117,8 +117,8 @@ export function LoginView({
               }}
               className={`flex-1 py-2.5 px-3 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 tab === 'PANITIA'
-                  ? 'bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-sm'
-                  : 'text-[#3E526D] hover:text-[#0F1E36]'
+                  ? 'bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-sm'
+                  : 'text-[#4B5E53] hover:text-[#14221B]'
               }`}
             >
               Masuk Panitia
@@ -126,16 +126,16 @@ export function LoginView({
           </div>
 
           <div className="mb-5">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D4ED8]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#047857]">
               {tab === 'PESERTA' ? <UserCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
               <span>
                 {tab === 'PESERTA' ? 'Tahap 2 · Portal Calon Murid' : 'Portal Verifikasi Panitia'}
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-[#0F1E36] mt-1">
+            <h1 className="text-2xl font-bold text-[#14221B] mt-1">
               {tab === 'PESERTA' ? 'Masuk Akun Pendaftar' : 'Masuk Panitia PMB'}
             </h1>
-            <p className="text-sm text-[#3E526D] mt-1">
+            <p className="text-sm text-[#4B5E53] mt-1">
               {tab === 'PESERTA'
                 ? 'Gunakan Nomor Pendaftaran (PMB-2027-XXXX) dan kata sandi Anda.'
                 : 'Masukkan username dan kata sandi panitia (default: admin / admin123).'}
@@ -156,7 +156,7 @@ export function LoginView({
             <div>
               <label
                 htmlFor="login-username"
-                className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                className="block text-sm font-medium text-[#14221B] mb-1.5"
               >
                 {tab === 'PESERTA' ? 'Username / Nomor Pendaftaran' : 'Username Panitia'}
               </label>
@@ -167,7 +167,7 @@ export function LoginView({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder={tab === 'PESERTA' ? 'PMB-2027-0001' : 'admin'}
-                className={`w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] ${
+                className={`w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669] ${
                   tab === 'PESERTA' ? 'font-mono uppercase' : ''
                 }`}
               />
@@ -176,7 +176,7 @@ export function LoginView({
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-sm font-medium text-[#0F1E36] mb-1.5"
+                className="block text-sm font-medium text-[#14221B] mb-1.5"
               >
                 Kata Sandi
               </label>
@@ -187,14 +187,14 @@ export function LoginView({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan kata sandi"
-                className="w-full px-4 py-3 text-base bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8]"
+                className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all shadow-sm"
+              className="w-full py-3 px-4 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl transition-all shadow-sm"
             >
               {loading ? 'Memeriksa Akun...' : 'Masuk ke Portal'}
             </button>
@@ -202,7 +202,7 @@ export function LoginView({
         </div>
       </main>
 
-      <footer className="sticky bottom-0 z-20 border-t border-[#1E3A6E] bg-[#091832] py-4 px-6 text-center text-sm text-blue-100">
+      <footer className="sticky bottom-0 z-20 border-t border-[#0B5A42] bg-[#052E23] py-4 px-6 text-center text-sm text-emerald-100">
         <span className="font-medium text-white">Developer by Panitia PMB 2027/2028</span>
       </footer>
     </div>

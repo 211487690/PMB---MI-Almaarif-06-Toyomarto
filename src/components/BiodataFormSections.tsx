@@ -91,16 +91,16 @@ export function BiodataFormSections({
   }
 
   const inputClass =
-    'w-full px-4 py-2.5 text-sm bg-white border border-[#B7C8E0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] disabled:bg-[#E7EFFA] disabled:text-[#3E526D]';
+    'w-full px-4 py-2.5 text-sm bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669] disabled:bg-[#E8F2EC] disabled:text-[#4B5E53]';
 
   return (
     <div className="space-y-6">
       {isLocked && (
-        <div className="border border-[#B7C8E0] bg-[#EEF4FB] rounded-2xl p-4 flex items-start gap-3 text-sm text-[#0F1E36]">
-          <Lock className="w-5 h-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+        <div className="border border-[#B5CEBE] bg-[#EDF7F1] rounded-2xl p-4 flex items-start gap-3 text-sm text-[#14221B]">
+          <Lock className="w-5 h-5 text-[#047857] shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Biodata Terkunci Setelah Finalisasi</p>
-            <p className="text-[#3E526D] mt-0.5">
+            <p className="text-[#4B5E53] mt-0.5">
               Formulir tidak dapat diubah secara mandiri karena pendaftaran sedang diproses panitia.
               Perubahan hanya terbuka apabila panitia mengembalikan berkas dengan status Perlu Perbaikan.
             </p>
@@ -118,7 +118,7 @@ export function BiodataFormSections({
       )}
 
       {/* Section Navigation Tabs */}
-      <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-2 flex flex-wrap gap-1.5 shadow-sm">
+      <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-2 flex flex-wrap gap-1.5 shadow-sm">
         {biodataSections.map((sec) => {
           const active = activeSection === sec.key;
           return (
@@ -128,8 +128,8 @@ export function BiodataFormSections({
               onClick={() => onSelectSection(sec.key)}
               className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 ${
                 active
-                  ? 'bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] text-white shadow-sm'
-                  : 'text-[#3E526D] hover:bg-[#E7EFFA] hover:text-[#0F1E36]'
+                  ? 'bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] text-white shadow-sm'
+                  : 'text-[#4B5E53] hover:bg-[#E8F2EC] hover:text-[#14221B]'
               }`}
             >
               <span>
@@ -137,7 +137,7 @@ export function BiodataFormSections({
               </span>
               <span
                 className={`font-mono tabular-nums text-[11px] ${
-                  active ? 'text-blue-100' : sec.completed ? 'text-[#1D4ED8]' : 'text-[#3E526D]'
+                  active ? 'text-emerald-100' : sec.completed ? 'text-[#047857]' : 'text-[#4B5E53]'
                 }`}
               >
                 {sec.filledCount}/{sec.totalCount}
@@ -148,12 +148,12 @@ export function BiodataFormSections({
       </div>
 
       {/* Form Card */}
-      <div className="bg-[#F8FAFE] border border-[#B7C8E0] rounded-2xl p-6 md:p-8 shadow-sm">
+      <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm">
         {activeSection === 'pribadi' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">A. Data Pribadi Calon Murid</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">A. Data Pribadi Calon Murid</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Lengkapi identitas calon murid sesuai Akta Kelahiran dan Kartu Keluarga.
               </p>
             </div>
@@ -323,9 +323,9 @@ export function BiodataFormSections({
 
         {activeSection === 'ayah' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">B. Data Ayah Kandung</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">B. Data Ayah Kandung</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Isi data ayah kandung sesuai dokumen kependudukan.
               </p>
             </div>
@@ -454,9 +454,9 @@ export function BiodataFormSections({
 
         {activeSection === 'ibu' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">C. Data Ibu Kandung</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">C. Data Ibu Kandung</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Isi data ibu kandung sesuai dokumen kependudukan.
               </p>
             </div>
@@ -586,22 +586,22 @@ export function BiodataFormSections({
 
         {activeSection === 'wali' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">D. Data Wali Murid</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">D. Data Wali Murid</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Wajib diisi apabila calon murid tinggal bersama wali selain orang tua kandung.
               </p>
             </div>
 
-            <label className="flex items-center gap-3 p-4 rounded-xl border border-[#B7C8E0] bg-[#EEF4FB] cursor-pointer">
+            <label className="flex items-center gap-3 p-4 rounded-xl border border-[#B5CEBE] bg-[#EDF7F1] cursor-pointer">
               <input
                 type="checkbox"
                 disabled={isLocked}
                 checked={biodata.wali.adaWali}
                 onChange={(e) => updateWali('adaWali', e.target.checked)}
-                className="w-4 h-4 accent-[#1D4ED8]"
+                className="w-4 h-4 accent-[#059669]"
               />
-              <span className="text-sm font-medium text-[#0F1E36]">
+              <span className="text-sm font-medium text-[#14221B]">
                 Calon murid memiliki wali / tinggal bersama wali
               </span>
             </label>
@@ -687,7 +687,7 @@ export function BiodataFormSections({
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-[#3E526D]">
+              <p className="text-sm text-[#4B5E53]">
                 Jika calon murid tinggal bersama kedua orang tua kandung, bagian ini sudah dianggap
                 lengkap dan Anda dapat melanjutkan ke bagian alamat.
               </p>
@@ -697,9 +697,9 @@ export function BiodataFormSections({
 
         {activeSection === 'alamat' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">E. Data Alamat Tempat Tinggal</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">E. Data Alamat Tempat Tinggal</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Isi alamat domisili calon murid saat ini secara lengkap.
               </p>
             </div>
@@ -837,9 +837,9 @@ export function BiodataFormSections({
 
         {activeSection === 'pendidikan' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">F. Data Pendidikan Sebelumnya</h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">F. Data Pendidikan Sebelumnya</h2>
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Informasi TK / RA / PAUD asal calon murid.
               </p>
             </div>
@@ -934,11 +934,11 @@ export function BiodataFormSections({
 
         {activeSection === 'kesehatan' && (
           <div className="space-y-5">
-            <div className="border-b border-[#DCE6F3] pb-4">
-              <h2 className="text-xl font-bold text-[#0F1E36]">
+            <div className="border-b border-[#D4E4DA] pb-4">
+              <h2 className="text-xl font-bold text-[#14221B]">
                 G. Data Kesehatan & Kebutuhan Khusus
               </h2>
-              <p className="text-sm text-[#3E526D] mt-1">
+              <p className="text-sm text-[#4B5E53] mt-1">
                 Informasi kesehatan dasar dan pendampingan belajar yang dibutuhkan calon murid.
               </p>
             </div>
@@ -1068,12 +1068,12 @@ export function BiodataFormSections({
 
         {/* Action Bar */}
         {!isLocked && (
-          <div className="mt-8 pt-6 border-t border-[#DCE6F3] flex flex-wrap items-center justify-end gap-3">
+          <div className="mt-8 pt-6 border-t border-[#D4E4DA] flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
               disabled={saving}
               onClick={() => handleSaveClick(false)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B7C8E0] bg-white hover:bg-[#EEF4FB] text-[#0F1E36] rounded-xl transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl transition-colors whitespace-nowrap shrink-0"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Sementara'}</span>
@@ -1084,7 +1084,7 @@ export function BiodataFormSections({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveClick(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#091832] via-[#102A56] to-[#1D4ED8] hover:brightness-110 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl transition-all whitespace-nowrap shrink-0 shadow-sm"
               >
                 <span>Simpan & Lanjut</span>
                 <ArrowRight className="w-4 h-4" />
