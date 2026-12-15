@@ -10,6 +10,7 @@ import { LoginView } from './components/LoginView';
 import { PanitiaDashboard } from './components/PanitiaDashboard';
 import { PublicPortal } from './components/PublicPortal';
 import { api } from './lib/api';
+import { fetchPublicPortalFromFirestore } from './lib/firebaseSync';
 import type { AuthUser, SchoolSettings } from './types/spmb';
 
 type ViewMode = 'PUBLIC' | 'LOGIN' | 'APP';
@@ -26,9 +27,24 @@ export default function App() {
     Promise.all([
       api.getSchoolSettings().catch(() => null),
       api.getMe().catch(() => ({ authenticated: false })),
+      fetchPublicPortalFromFirestore().catch(() => null),
     ])
-      .then(([settings, meRes]) => {
-        if (settings) setSchoolSettings(settings);
+      .then(([settings, meRes, cloudPortal]) => {
+        if (settings) {
+          setSchoolSettings(settings);
+        } else if (cloudPortal?.schoolSettings?.schoolName) {
+          setSchoolSettings({
+            schoolName: cloudPortal.schoolSettings.schoolName,
+            subtitle:
+              cloudPortal.schoolSettings.subtitle ||
+              'Sistem Penerimaan Murid Baru (PMB) Tahun Pelajaran 2027/2028',
+            address:
+              cloudPortal.schoolSettings.address ||
+              'Desa Toyomarto, Kec. Singosari, Kab. Malang, Jawa Timur 65153',
+            hasCustomLogo: Boolean(cloudPortal.schoolSettings.hasCustomLogo),
+            logoVersion: Number(cloudPortal.schoolSettings.logoVersion || 1),
+          });
+        }
         if (meRes && meRes.authenticated && 'user' in meRes && meRes.user) {
           setAuthUser(meRes.user);
           setView('APP');

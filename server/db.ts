@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
+import { encryptAccessSecret } from './security.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
@@ -54,6 +55,7 @@ export function initDatabase(): void {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      access_password TEXT,
       role TEXT NOT NULL CHECK(role IN ('PESERTA', 'PANITIA')),
       full_name TEXT NOT NULL,
       must_change_password INTEGER NOT NULL DEFAULT 1,
@@ -154,16 +156,32 @@ export function initDatabase(): void {
     );
   }
 
+  const userCols = db.prepare(`PRAGMA table_info(users)`).all() as Array<{ name: string }>;
+  if (!userCols.some((c) => c.name === 'access_password')) {
+    db.exec(`ALTER TABLE users ADD COLUMN access_password TEXT`);
+  }
+
   // Ensure default admin account exists (username: admin, default password: admin123)
   const panitiaCount = db
     .prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'PANITIA'`)
     .get() as { cnt: number };
   if (panitiaCount.cnt === 0) {
     const hash = bcrypt.hashSync('admin123', 10);
+    const enc = encryptAccessSecret('admin123');
     db.prepare(
-      `INSERT INTO users (username, password_hash, role, full_name, must_change_password, applicant_id)
-       VALUES ('admin', ?, 'PANITIA', 'Administrator Panitia PMB', 0, NULL)`
-    ).run(hash);
+      `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+       VALUES ('admin', ?, ?, 'PANITIA', 'Administrator Panitia PMB', 0, NULL)`
+    ).run(hash, enc);
+  } else {
+    const seededAdmin = db
+      .prepare(`SELECT id, password_hash, access_password FROM users WHERE username = 'admin'`)
+      .get() as { id: number; password_hash: string; access_password: string | null } | undefined;
+    if (seededAdmin && !seededAdmin.access_password && bcrypt.compareSync('admin123', seededAdmin.password_hash)) {
+      db.prepare(`UPDATE users SET access_password = ? WHERE id = ?`).run(
+        encryptAccessSecret('admin123'),
+        seededAdmin.id
+      );
+    }
   }
 
   const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM announcements').get() as { cnt: number };

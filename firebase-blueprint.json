@@ -1,0 +1,427 @@
+{
+  "entities": {
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Daftar akun panitia PMB yang berwenang mengakses dan mengelola data pendaftaran di Firestore.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["PANITIA"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "role", "createdAt", "updatedAt"]
+    },
+    "SchoolSetting": {
+      "title": "SchoolSetting",
+      "description": "Identitas dan konfigurasi portal PMB MI Almaarif 06 Toyomarto.",
+      "type": "object",
+      "properties": {
+        "settingId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "address": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 250
+        },
+        "hasCustomLogo": {
+          "type": "boolean"
+        },
+        "logoVersion": {
+          "type": "integer"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "settingId",
+        "schoolName",
+        "subtitle",
+        "address",
+        "hasCustomLogo",
+        "logoVersion",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman resmi panitia PMB yang ditampilkan di portal publik dan dasbor peserta.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Informasi", "Jadwal", "Persyaratan", "Hasil Seleksi"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "content",
+        "category",
+        "isActive",
+        "createdByName",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Applicant": {
+      "title": "Applicant",
+      "description": "Data calon murid PMB 2027/2028 beserta status verifikasi, biodata lengkap A-G, dan metadata berkas.",
+      "type": "object",
+      "properties": {
+        "localId": {
+          "type": "integer"
+        },
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 30,
+          "pattern": "^PMB-2027-[0-9]{4,8}$"
+        },
+        "nik": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^[0-9]{16}$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "birthPlace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "birthDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "previousSchool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 20,
+          "pattern": "^[+0-9]{9,20}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "DIAJUKAN",
+            "PERLU_PERBAIKAN",
+            "TERVERIFIKASI",
+            "DITERIMA",
+            "CADANGAN",
+            "TIDAK_DITERIMA"
+          ]
+        },
+        "isLocked": {
+          "type": "boolean"
+        },
+        "completionPercentage": {
+          "type": "integer"
+        },
+        "declarationAccepted": {
+          "type": "boolean"
+        },
+        "revisionNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "committeeNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "biodata": {
+          "type": "object"
+        },
+        "documentsMeta": {
+          "type": "array"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "verifiedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "decidedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "localId",
+        "registrationNumber",
+        "nik",
+        "fullName",
+        "birthPlace",
+        "birthDate",
+        "address",
+        "previousSchool",
+        "whatsapp",
+        "status",
+        "isLocked",
+        "completionPercentage",
+        "declarationAccepted",
+        "revisionNote",
+        "committeeNote",
+        "biodata",
+        "documentsMeta",
+        "ownerUid",
+        "submittedAt",
+        "verifiedAt",
+        "decidedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StatusHistoryEntry": {
+      "title": "StatusHistoryEntry",
+      "description": "Riwayat perubahan status pendaftaran, pengembalian perbaikan, dan verifikasi calon murid.",
+      "type": "object",
+      "properties": {
+        "applicantId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 30,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromStatus": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "toStatus": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "DIAJUKAN",
+            "PERLU_PERBAIKAN",
+            "TERVERIFIKASI",
+            "DITERIMA",
+            "CADANGAN",
+            "TIDAK_DITERIMA"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "changedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "changedByRole": {
+          "type": "string",
+          "enum": ["PESERTA", "PANITIA"]
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicantId",
+        "fromStatus",
+        "toStatus",
+        "note",
+        "changedByName",
+        "changedByRole",
+        "actorUid",
+        "createdAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Catatan audit aktivitas sistem PMB untuk pemantauan panitia.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["PESERTA", "PANITIA"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "username",
+        "role",
+        "action",
+        "targetType",
+        "targetId",
+        "detail",
+        "actorUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Koleksi akun panitia yang memiliki akses penuh pengelolaan data PMB di Firestore."
+    },
+    "/school_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSetting" },
+      "description": "Dokumen tunggal (main) untuk identitas madrasah pada portal PMB."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Daftar pengumuman resmi PMB MI Almaarif 06 Toyomarto."
+    },
+    "/applicants/{applicantId}": {
+      "schema": { "$ref": "#/entities/Applicant" },
+      "description": "Data utama calon murid PMB (PII terisolasi untuk pemilik atau panitia)."
+    },
+    "/applicants/{applicantId}/status_history/{historyId}": {
+      "schema": { "$ref": "#/entities/StatusHistoryEntry" },
+      "description": "Subkoleksi riwayat perubahan status tiap pendaftar."
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Log aktivitas sistem khusus panitia PMB."
+    }
+  }
+}

@@ -228,6 +228,20 @@ export interface ApplicantRecord {
   biodata: CompleteBiodata;
   documents: UploadedDocument[];
   statusHistory?: StatusHistoryItem[];
+  accessPassword?: string | null;
+}
+
+export interface UserAccountItem {
+  id: number;
+  username: string;
+  role: UserRole;
+  fullName: string;
+  mustChangePassword: boolean;
+  applicantId: number | null;
+  registrationNumber: string | null;
+  accessPassword: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthUser {

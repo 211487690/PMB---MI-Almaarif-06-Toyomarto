@@ -7,6 +7,8 @@ import { BRANDING_DIR, db, logActivity, UPLOAD_DIR } from './db.ts';
 import {
   clearSessionCookie,
   createSession,
+  decryptAccessSecret,
+  encryptAccessSecret,
   extractSessionToken,
   generateSecurePassword,
   hashPassword,
@@ -122,7 +124,11 @@ function getApplicantHistory(applicantId: number): StatusHistoryItem[] {
   }));
 }
 
-function hydrateApplicant(row: Record<string, unknown>, includeHistory = true): ApplicantRecord {
+function hydrateApplicant(
+  row: Record<string, unknown>,
+  includeHistory = true,
+  includeAccessPassword = false
+): ApplicantRecord {
   const id = Number(row.id);
   const documents = getApplicantDocuments(id);
   let biodata: CompleteBiodata;
@@ -138,6 +144,14 @@ function hydrateApplicant(row: Record<string, unknown>, includeHistory = true): 
       previousSchool: String(row.previous_school || ''),
       whatsapp: String(row.whatsapp || ''),
     });
+  }
+
+  let accessPassword: string | null | undefined;
+  if (includeAccessPassword) {
+    const userRow = db
+      .prepare(`SELECT access_password FROM users WHERE applicant_id = ? LIMIT 1`)
+      .get(id) as { access_password: string | null } | undefined;
+    accessPassword = decryptAccessSecret(userRow?.access_password);
   }
 
   return {
@@ -164,6 +178,7 @@ function hydrateApplicant(row: Record<string, unknown>, includeHistory = true): 
     biodata,
     documents,
     statusHistory: includeHistory ? getApplicantHistory(id) : undefined,
+    ...(includeAccessPassword ? { accessPassword } : {}),
   };
 }
 
@@ -403,6 +418,7 @@ export function createApiRouter(): express.Router {
 
     const plainPassword = generateSecurePassword(10);
     const passwordHash = hashPassword(plainPassword);
+    const encryptedAccessPassword = encryptAccessSecret(plainPassword);
     const initialBiodata = createEmptyBiodata({
       fullName,
       nik,
@@ -456,10 +472,10 @@ export function createApiRouter(): express.Router {
       const insertUser = db
         .prepare(
           `INSERT INTO users (
-            username, password_hash, role, full_name, must_change_password, applicant_id
-          ) VALUES (?, ?, 'PESERTA', ?, 1, ?)`
+            username, password_hash, access_password, role, full_name, must_change_password, applicant_id
+          ) VALUES (?, ?, ?, 'PESERTA', ?, 1, ?)`
         )
-        .run(registrationNumber, passwordHash, fullName, applicantId);
+        .run(registrationNumber, passwordHash, encryptedAccessPassword, fullName, applicantId);
 
       const userId = Number(insertUser.lastInsertRowid);
 
@@ -556,13 +572,14 @@ export function createApiRouter(): express.Router {
     }
 
     const pwdHash = hashPassword(password);
+    const encAccess = encryptAccessSecret(password);
     const tx = db.transaction(() => {
       const insert = db
         .prepare(
-          `INSERT INTO users (username, password_hash, role, full_name, must_change_password, applicant_id)
-           VALUES (?, ?, 'PANITIA', ?, 0, NULL)`
+          `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+           VALUES (?, ?, ?, 'PANITIA', ?, 0, NULL)`
         )
-        .run(username, pwdHash, fullName);
+        .run(username, pwdHash, encAccess, fullName);
       const userId = Number(insert.lastInsertRowid);
       logActivity({
         userId,
@@ -805,9 +822,10 @@ export function createApiRouter(): express.Router {
     }
 
     const newHash = hashPassword(newPassword);
+    const newEncAccess = encryptAccessSecret(newPassword);
     db.prepare(
-      `UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = datetime('now') WHERE id = ?`
-    ).run(newHash, req.authUser!.id);
+      `UPDATE users SET password_hash = ?, access_password = ?, must_change_password = 0, updated_at = datetime('now') WHERE id = ?`
+    ).run(newHash, newEncAccess, req.authUser!.id);
 
     logActivity({
       userId: req.authUser!.id,
@@ -1340,7 +1358,7 @@ export function createApiRouter(): express.Router {
       .prepare(`SELECT * FROM applicants ORDER BY id DESC`)
       .all() as Array<Record<string, unknown>>;
 
-    const applicants = rows.map((row) => hydrateApplicant(row, false));
+    const applicants = rows.map((row) => hydrateApplicant(row, false, true));
 
     const stats = {
       total: applicants.length,
@@ -1372,7 +1390,7 @@ export function createApiRouter(): express.Router {
       return;
     }
 
-    const applicant = hydrateApplicant(row, true);
+    const applicant = hydrateApplicant(row, true, true);
     const checklist = evaluateChecklist(applicant.biodata, applicant.documents);
     res.json({ applicant, checklist });
   });
@@ -1433,7 +1451,7 @@ export function createApiRouter(): express.Router {
       const refreshed = db
         .prepare(`SELECT * FROM applicants WHERE id = ?`)
         .get(id) as Record<string, unknown>;
-      const applicant = hydrateApplicant(refreshed, true);
+      const applicant = hydrateApplicant(refreshed, true, true);
       res.json({
         applicant,
         checklist: evaluateChecklist(applicant.biodata, applicant.documents),
@@ -1499,7 +1517,7 @@ export function createApiRouter(): express.Router {
       const refreshed = db
         .prepare(`SELECT * FROM applicants WHERE id = ?`)
         .get(id) as Record<string, unknown>;
-      const applicant = hydrateApplicant(refreshed, true);
+      const applicant = hydrateApplicant(refreshed, true, true);
       res.json({
         applicant,
         checklist: evaluateChecklist(applicant.biodata, applicant.documents),
@@ -1577,7 +1595,7 @@ export function createApiRouter(): express.Router {
       const refreshed = db
         .prepare(`SELECT * FROM applicants WHERE id = ?`)
         .get(id) as Record<string, unknown>;
-      const applicant = hydrateApplicant(refreshed, true);
+      const applicant = hydrateApplicant(refreshed, true, true);
       res.json({
         applicant,
         checklist: evaluateChecklist(applicant.biodata, applicant.documents),
@@ -1752,6 +1770,7 @@ export function createApiRouter(): express.Router {
 
       const plainPassword = generateSecurePassword(10);
       const passwordHash = hashPassword(plainPassword);
+      const encryptedAccessPassword = encryptAccessSecret(plainPassword);
       const initialBiodata = createEmptyBiodata({
         fullName,
         nik,
@@ -1797,9 +1816,9 @@ export function createApiRouter(): express.Router {
         const applicantId = Number(insertApp.lastInsertRowid);
 
         db.prepare(
-          `INSERT INTO users (username, password_hash, role, full_name, must_change_password, applicant_id)
-           VALUES (?, ?, 'PESERTA', ?, 1, ?)`
-        ).run(registrationNumber, passwordHash, fullName, applicantId);
+          `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+           VALUES (?, ?, ?, 'PESERTA', ?, 1, ?)`
+        ).run(registrationNumber, passwordHash, encryptedAccessPassword, fullName, applicantId);
 
         db.prepare(
           `INSERT INTO status_history (
@@ -1929,7 +1948,7 @@ export function createApiRouter(): express.Router {
       const refreshed = db
         .prepare(`SELECT * FROM applicants WHERE id = ?`)
         .get(id) as Record<string, unknown>;
-      const applicant = hydrateApplicant(refreshed, true);
+      const applicant = hydrateApplicant(refreshed, true, true);
       res.json({
         applicant,
         checklist: evaluateChecklist(applicant.biodata, applicant.documents),
@@ -2602,6 +2621,498 @@ export function createApiRouter(): express.Router {
               : 'Gagal memulihkan data backup.',
         });
       }
+    }
+  );
+
+  // Panitia User Management (View all user accounts + participant recovery passwords, Add users, Reset password, Delete)
+  router.get('/panitia/users', requireAuth, requireRole(['PANITIA']), (_req, res) => {
+    const rows = db
+      .prepare(
+        `SELECT u.id, u.username, u.role, u.full_name, u.must_change_password,
+                u.applicant_id, u.access_password, u.created_at, u.updated_at,
+                a.registration_number
+         FROM users u
+         LEFT JOIN applicants a ON a.id = u.applicant_id
+         ORDER BY u.role ASC, u.id DESC`
+      )
+      .all() as Array<Record<string, unknown>>;
+
+    res.json({
+      users: rows.map((r) => ({
+        id: Number(r.id),
+        username: String(r.username),
+        role: String(r.role) as 'PESERTA' | 'PANITIA',
+        fullName: String(r.full_name),
+        mustChangePassword: Number(r.must_change_password) === 1,
+        applicantId: r.applicant_id ? Number(r.applicant_id) : null,
+        registrationNumber: r.registration_number ? String(r.registration_number) : null,
+        accessPassword: decryptAccessSecret(r.access_password ? String(r.access_password) : null),
+        createdAt: String(r.created_at),
+        updatedAt: String(r.updated_at),
+      })),
+    });
+  });
+
+  router.post('/panitia/users', requireAuth, requireRole(['PANITIA']), (req: AuthenticatedRequest, res) => {
+    const role = req.body?.role === 'PESERTA' ? 'PESERTA' : 'PANITIA';
+    const fullName = cleanString(req.body?.fullName, 120);
+    const rawPassword = typeof req.body?.password === 'string' ? req.body.password : '';
+
+    if (!fullName || fullName.length < 2) {
+      res.status(400).json({ error: 'Nama lengkap pengguna wajib diisi.' });
+      return;
+    }
+
+    if (role === 'PANITIA') {
+      const username = cleanString(req.body?.username, 50).toLowerCase();
+      if (!/^[a-z0-9._-]{4,30}$/.test(username)) {
+        res.status(400).json({
+          error: 'Username panitia harus 4–30 karakter huruf kecil, angka, titik, atau garis bawah.',
+        });
+        return;
+      }
+      if (rawPassword.length < 6) {
+        res.status(400).json({ error: 'Kata sandi pengguna minimal 6 karakter.' });
+        return;
+      }
+
+      const dup = db
+        .prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?)`)
+        .get(username);
+      if (dup) {
+        res.status(409).json({ error: 'Username sudah terdaftar. Gunakan username lain.' });
+        return;
+      }
+
+      const hash = hashPassword(rawPassword);
+      const enc = encryptAccessSecret(rawPassword);
+
+      const userId = db.transaction(() => {
+        const ins = db
+          .prepare(
+            `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+             VALUES (?, ?, ?, 'PANITIA', ?, 0, NULL)`
+          )
+          .run(username, hash, enc, fullName);
+        const id = Number(ins.lastInsertRowid);
+        logActivity({
+          userId: req.authUser!.id,
+          username: req.authUser!.username,
+          role: 'PANITIA',
+          action: 'TAMBAH_PENGGUNA',
+          targetType: 'USER',
+          targetId: username,
+          detail: `Menambahkan akun Panitia baru (${fullName} / ${username}).`,
+          ipAddress: req.ip,
+        });
+        return id;
+      })();
+
+      res.status(201).json({
+        user: {
+          id: userId,
+          username,
+          role: 'PANITIA',
+          fullName,
+          mustChangePassword: false,
+          applicantId: null,
+          registrationNumber: null,
+          accessPassword: rawPassword,
+        },
+      });
+      return;
+    }
+
+    // Role === PESERTA: requires applicant fields + optional custom password
+    const birthPlace = cleanString(req.body?.birthPlace, 80);
+    const birthDate = cleanString(req.body?.birthDate, 20);
+    const nik = cleanString(req.body?.nik, 20).replace(/\D/g, '');
+    const address = cleanString(req.body?.address, 250);
+    const previousSchool = cleanString(req.body?.previousSchool, 120);
+    const whatsapp = normalizePhone(cleanString(req.body?.whatsapp, 20));
+
+    if (!birthPlace || !birthDate || !nik || !address || !previousSchool || !whatsapp) {
+      res.status(400).json({
+        error: 'Untuk pengguna Peserta, lengkapi TTL, NIK (16 digit), alamat, asal sekolah, dan WhatsApp.',
+      });
+      return;
+    }
+    if (!/^\d{16}$/.test(nik)) {
+      res.status(400).json({ error: 'NIK calon murid harus tepat 16 digit angka.' });
+      return;
+    }
+    const existingNik = db.prepare(`SELECT id FROM applicants WHERE nik = ?`).get(nik);
+    if (existingNik) {
+      res.status(409).json({ error: 'NIK calon murid sudah terdaftar pada sistem.' });
+      return;
+    }
+
+    const plainPassword = rawPassword.trim().length >= 6 ? rawPassword : generateSecurePassword(10);
+    const mustChange = rawPassword.trim().length >= 6 ? 0 : 1;
+    const pwdHash = hashPassword(plainPassword);
+    const encAccess = encryptAccessSecret(plainPassword);
+
+    const initialBiodata = createEmptyBiodata({
+      fullName,
+      nik,
+      birthPlace,
+      birthDate,
+      address,
+      previousSchool,
+      whatsapp,
+    });
+    const checklist = evaluateChecklist(initialBiodata, []);
+
+    const created = db.transaction(() => {
+      const latest = db
+        .prepare(`SELECT registration_number FROM applicants ORDER BY id DESC LIMIT 1`)
+        .get() as { registration_number: string } | undefined;
+      let nextSeq = 1;
+      if (latest?.registration_number) {
+        const parsed = parseInt(latest.registration_number.split('-')[2] || '0', 10);
+        if (!Number.isNaN(parsed)) nextSeq = parsed + 1;
+      }
+      const registrationNumber = `PMB-2027-${String(nextSeq).padStart(4, '0')}`;
+
+      const insertApp = db
+        .prepare(
+          `INSERT INTO applicants (
+            registration_number, nik, full_name, birth_place, birth_date,
+            address, previous_school, whatsapp, status, is_locked,
+            completion_percentage, biodata_json
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', 0, ?, ?)`
+        )
+        .run(
+          registrationNumber,
+          nik,
+          fullName,
+          birthPlace,
+          birthDate,
+          address,
+          previousSchool,
+          whatsapp,
+          checklist.completionPercentage,
+          JSON.stringify(initialBiodata)
+        );
+      const applicantId = Number(insertApp.lastInsertRowid);
+
+      const insertUser = db
+        .prepare(
+          `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+           VALUES (?, ?, ?, 'PESERTA', ?, ?, ?)`
+        )
+        .run(registrationNumber, pwdHash, encAccess, fullName, mustChange, applicantId);
+
+      db.prepare(
+        `INSERT INTO status_history (
+          applicant_id, from_status, to_status, note, changed_by_user_id, changed_by_name, changed_by_role
+        ) VALUES (?, NULL, 'DRAFT', ?, ?, ?, 'PANITIA')`
+      ).run(
+        applicantId,
+        'Akun peserta dibuat oleh Panitia melalui menu Kelola Pengguna.',
+        req.authUser!.id,
+        req.authUser!.fullName
+      );
+
+      logActivity({
+        userId: req.authUser!.id,
+        username: req.authUser!.username,
+        role: 'PANITIA',
+        action: 'TAMBAH_PENGGUNA',
+        targetType: 'USER',
+        targetId: registrationNumber,
+        detail: `Menambahkan akun Peserta baru untuk ${fullName} (${registrationNumber}).`,
+        ipAddress: req.ip,
+      });
+
+      return {
+        userId: Number(insertUser.lastInsertRowid),
+        applicantId,
+        registrationNumber,
+      };
+    })();
+
+    res.status(201).json({
+      user: {
+        id: created.userId,
+        username: created.registrationNumber,
+        role: 'PESERTA',
+        fullName,
+        mustChangePassword: mustChange === 1,
+        applicantId: created.applicantId,
+        registrationNumber: created.registrationNumber,
+        accessPassword: plainPassword,
+      },
+    });
+  });
+
+  router.post(
+    '/panitia/users/:id/reset-password',
+    requireAuth,
+    requireRole(['PANITIA']),
+    (req: AuthenticatedRequest, res) => {
+      const targetId = Number(req.params.id);
+      const customPwd = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+      const row = db
+        .prepare(`SELECT id, username, role, full_name FROM users WHERE id = ?`)
+        .get(targetId) as { id: number; username: string; role: string; full_name: string } | undefined;
+
+      if (!row) {
+        res.status(404).json({ error: 'Akun pengguna tidak ditemukan.' });
+        return;
+      }
+
+      if (customPwd && customPwd.length < 6) {
+        res.status(400).json({ error: 'Kata sandi baru minimal 6 karakter.' });
+        return;
+      }
+
+      const newPlain = customPwd ? customPwd : generateSecurePassword(10);
+      const newHash = hashPassword(newPlain);
+      const newEnc = encryptAccessSecret(newPlain);
+
+      db.prepare(
+        `UPDATE users SET password_hash = ?, access_password = ?, updated_at = datetime('now') WHERE id = ?`
+      ).run(newHash, newEnc, targetId);
+
+      logActivity({
+        userId: req.authUser!.id,
+        username: req.authUser!.username,
+        role: 'PANITIA',
+        action: 'RESET_PASSWORD_PENGGUNA',
+        targetType: 'USER',
+        targetId: row.username,
+        detail: `Mengatur ulang kata sandi akun ${row.username} (${row.full_name}).`,
+        ipAddress: req.ip,
+      });
+
+      res.json({
+        ok: true,
+        username: row.username,
+        accessPassword: newPlain,
+      });
+    }
+  );
+
+  router.delete(
+    '/panitia/users/:id',
+    requireAuth,
+    requireRole(['PANITIA']),
+    (req: AuthenticatedRequest, res) => {
+      const targetId = Number(req.params.id);
+      if (targetId === req.authUser!.id) {
+        res.status(400).json({ error: 'Tidak dapat menghapus akun yang sedang digunakan login.' });
+        return;
+      }
+
+      const row = db
+        .prepare(`SELECT id, username, role, full_name FROM users WHERE id = ?`)
+        .get(targetId) as { id: number; username: string; role: string; full_name: string } | undefined;
+
+      if (!row) {
+        res.status(404).json({ error: 'Akun pengguna tidak ditemukan.' });
+        return;
+      }
+
+      if (row.role === 'PANITIA') {
+        const cnt = db
+          .prepare(`SELECT COUNT(*) AS cnt FROM users WHERE role = 'PANITIA'`)
+          .get() as { cnt: number };
+        if (cnt.cnt <= 1) {
+          res.status(400).json({ error: 'Minimal harus terdapat satu akun Panitia aktif.' });
+          return;
+        }
+      }
+
+      db.transaction(() => {
+        db.prepare(`DELETE FROM users WHERE id = ?`).run(targetId);
+        logActivity({
+          userId: req.authUser!.id,
+          username: req.authUser!.username,
+          role: 'PANITIA',
+          action: 'HAPUS_PENGGUNA',
+          targetType: 'USER',
+          targetId: row.username,
+          detail: `Menghapus akun pengguna ${row.username} (${row.role}).`,
+          ipAddress: req.ip,
+        });
+      })();
+
+      res.json({ ok: true });
+    }
+  );
+
+  // Import synced non-credential data from Firebase Firestore back into local server DB
+  router.post(
+    '/panitia/import-cloud',
+    requireAuth,
+    requireRole(['PANITIA']),
+    (req: AuthenticatedRequest, res) => {
+      const cloudSettings = req.body?.schoolSettings as
+        | { schoolName?: string; subtitle?: string; address?: string }
+        | undefined;
+      const cloudAnnouncements = Array.isArray(req.body?.announcements)
+        ? (req.body.announcements as Array<Record<string, unknown>>)
+        : [];
+      const cloudApplicants = Array.isArray(req.body?.applicants)
+        ? (req.body.applicants as Array<Record<string, unknown>>)
+        : [];
+
+      let importedApplicants = 0;
+      let importedAnnouncements = 0;
+
+      db.transaction(() => {
+        if (cloudSettings?.schoolName && cloudSettings?.subtitle && cloudSettings?.address) {
+          db.prepare(
+            `UPDATE school_settings SET school_name = ?, subtitle = ?, address = ?, updated_at = datetime('now') WHERE id = 1`
+          ).run(
+            cleanString(cloudSettings.schoolName, 120),
+            cleanString(cloudSettings.subtitle, 200),
+            cleanString(cloudSettings.address, 250)
+          );
+        }
+
+        for (const app of cloudApplicants) {
+          const regNum = cleanString(app.registrationNumber, 30);
+          const nik = cleanString(app.nik, 20).replace(/\D/g, '');
+          const fullName = cleanString(app.fullName, 120);
+          if (!regNum || !/^\d{16}$/.test(nik) || !fullName) continue;
+
+          const status = VALID_STATUSES.has(String(app.status || ''))
+            ? String(app.status)
+            : 'DRAFT';
+          const biodataJson = JSON.stringify(
+            app.biodata && typeof app.biodata === 'object'
+              ? app.biodata
+              : createEmptyBiodata({ fullName, nik })
+          );
+
+          const existing = db
+            .prepare(`SELECT id FROM applicants WHERE registration_number = ?`)
+            .get(regNum) as { id: number } | undefined;
+
+          if (existing) {
+            db.prepare(
+              `UPDATE applicants SET
+                nik = ?, full_name = ?, birth_place = ?, birth_date = ?,
+                address = ?, previous_school = ?, whatsapp = ?, status = ?,
+                is_locked = ?, completion_percentage = ?, declaration_accepted = ?,
+                revision_note = ?, committee_note = ?, biodata_json = ?, updated_at = datetime('now')
+               WHERE id = ?`
+            ).run(
+              nik,
+              fullName,
+              cleanString(app.birthPlace, 80),
+              cleanString(app.birthDate, 20),
+              cleanString(app.address, 250),
+              cleanString(app.previousSchool, 120),
+              cleanString(app.whatsapp, 20),
+              status,
+              app.isLocked ? 1 : 0,
+              Number(app.completionPercentage || 0),
+              app.declarationAccepted ? 1 : 0,
+              app.revisionNote ? cleanString(app.revisionNote, 500) : null,
+              app.committeeNote ? cleanString(app.committeeNote, 500) : null,
+              biodataJson,
+              existing.id
+            );
+          } else {
+            const dupNik = db.prepare(`SELECT id FROM applicants WHERE nik = ?`).get(nik);
+            if (dupNik) continue;
+
+            const ins = db
+              .prepare(
+                `INSERT INTO applicants (
+                  registration_number, nik, full_name, birth_place, birth_date,
+                  address, previous_school, whatsapp, status, is_locked,
+                  completion_percentage, declaration_accepted, revision_note, committee_note, biodata_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              )
+              .run(
+                regNum,
+                nik,
+                fullName,
+                cleanString(app.birthPlace, 80),
+                cleanString(app.birthDate, 20),
+                cleanString(app.address, 250),
+                cleanString(app.previousSchool, 120),
+                cleanString(app.whatsapp, 20),
+                status,
+                app.isLocked ? 1 : 0,
+                Number(app.completionPercentage || 0),
+                app.declarationAccepted ? 1 : 0,
+                app.revisionNote ? cleanString(app.revisionNote, 500) : null,
+                app.committeeNote ? cleanString(app.committeeNote, 500) : null,
+                biodataJson
+              );
+            const appId = Number(ins.lastInsertRowid);
+
+            // Provision account if absent
+            const existingUser = db
+              .prepare(`SELECT id FROM users WHERE LOWER(username) = LOWER(?)`)
+              .get(regNum);
+            if (!existingUser) {
+              const pwd = generateSecurePassword(10);
+              db.prepare(
+                `INSERT INTO users (username, password_hash, access_password, role, full_name, must_change_password, applicant_id)
+                 VALUES (?, ?, ?, 'PESERTA', ?, 1, ?)`
+              ).run(regNum, hashPassword(pwd), encryptAccessSecret(pwd), fullName, appId);
+            }
+          }
+          importedApplicants += 1;
+        }
+
+        for (const ann of cloudAnnouncements) {
+          const title = cleanString(ann.title, 160);
+          const content = cleanString(ann.content, 1500);
+          if (!title || !content) continue;
+          const existingAnn = db
+            .prepare(`SELECT id FROM announcements WHERE title = ?`)
+            .get(title) as { id: number } | undefined;
+          if (existingAnn) {
+            db.prepare(
+              `UPDATE announcements SET content = ?, category = ?, is_active = ?, updated_at = datetime('now') WHERE id = ?`
+            ).run(
+              content,
+              cleanString(ann.category, 40) || 'Informasi',
+              ann.isActive === false ? 0 : 1,
+              existingAnn.id
+            );
+          } else {
+            db.prepare(
+              `INSERT INTO announcements (title, content, category, is_active, created_by_name)
+               VALUES (?, ?, ?, ?, ?)`
+            ).run(
+              title,
+              content,
+              cleanString(ann.category, 40) || 'Informasi',
+              ann.isActive === false ? 0 : 1,
+              cleanString(ann.createdByName, 120) || 'Panitia PMB'
+            );
+          }
+          importedAnnouncements += 1;
+        }
+
+        logActivity({
+          userId: req.authUser!.id,
+          username: req.authUser!.username,
+          role: 'PANITIA',
+          action: 'IMPOR_FIREBASE',
+          targetType: 'DATABASE',
+          targetId: 'firestore_sync',
+          detail: `Menarik data dari Firebase Firestore (${importedApplicants} pendaftar, ${importedAnnouncements} pengumuman).`,
+          ipAddress: req.ip,
+        });
+      })();
+
+      res.json({
+        ok: true,
+        settings: getSchoolSettings(),
+        summary: {
+          applicants: importedApplicants,
+          announcements: importedAnnouncements,
+        },
+      });
     }
   );
 

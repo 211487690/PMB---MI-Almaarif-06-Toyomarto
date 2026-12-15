@@ -8,6 +8,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { api, type RegistrationSuccessPayload } from '../lib/api';
+import { fetchPublicPortalFromFirestore } from '../lib/firebaseSync';
 import type { AnnouncementItem, SchoolSettings } from '../types/spmb';
 import { ConfirmationCard } from './ConfirmationCard';
 import { SchoolLogo } from './SchoolLogo';
@@ -40,10 +41,19 @@ export function PublicPortal({ schoolSettings, onNavigateLogin }: PublicPortalPr
   const [classroomImgFailed, setClassroomImgFailed] = useState(false);
 
   useEffect(() => {
-    api
-      .getAnnouncements()
-      .then((list) => setAnnouncements(list))
-      .catch(() => setAnnouncements([]))
+    Promise.all([
+      api.getAnnouncements().catch(() => []),
+      fetchPublicPortalFromFirestore().catch(() => null),
+    ])
+      .then(([localList, cloudData]) => {
+        if (localList.length > 0) {
+          setAnnouncements(localList);
+        } else if (cloudData && cloudData.announcements.length > 0) {
+          setAnnouncements(cloudData.announcements);
+        } else {
+          setAnnouncements([]);
+        }
+      })
       .finally(() => setLoadingAnnouncements(false));
   }, []);
 

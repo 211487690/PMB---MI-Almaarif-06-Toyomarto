@@ -2,12 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Cloud,
+  CloudDownload,
+  CloudUpload,
+  Copy,
   Database,
   Download,
   Edit3,
   Eye,
+  EyeOff,
   FileSpreadsheet,
   FileText,
   ImagePlus,
@@ -16,16 +22,30 @@ import {
   Megaphone,
   Plus,
   Printer,
+  RefreshCw,
   RotateCcw,
   Search,
   ShieldCheck,
+  Shuffle,
   Trash2,
   Upload,
+  UserCog,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
 import { api, type ChecklistEvaluation } from '../lib/api';
 import { exportApplicantsToExcel, exportApplicantsToLandscapePdf } from '../lib/exporters';
+import {
+  deleteAnnouncementFromFirestore,
+  deleteApplicantFromFirestore,
+  fetchCloudSnapshotFromFirestore,
+  fetchFirestoreCounts,
+  syncAllToFirestore,
+  syncAnnouncementToFirestore,
+  syncApplicantToFirestore,
+  syncSchoolSettingsToFirestore,
+} from '../lib/firebaseSync';
 import {
   DOCUMENT_SLOTS,
   STATUS_META,
@@ -35,10 +55,12 @@ import {
   type AuthUser,
   type SchoolSettings,
   type UploadedDocument,
+  type UserAccountItem,
 } from '../types/spmb';
 import { ConfirmationCard, type ConfirmationTone } from './ConfirmationCard';
 import { DashboardCharts } from './DashboardCharts';
 import { DocumentPreviewModal } from './DocumentPreviewModal';
+import { useFirebase } from './FirebaseProvider';
 import { SchoolLogo } from './SchoolLogo';
 import { StatusIndicator } from './StatusBadge';
 
@@ -52,8 +74,10 @@ interface PanitiaDashboardProps {
 type PanitiaTab =
   | 'statistik'
   | 'pendaftar'
+  | 'pengguna'
   | 'pengumuman'
   | 'logo'
+  | 'firebase'
   | 'backup'
   | 'log'
   | 'password';
@@ -168,6 +192,52 @@ export function PanitiaDashboard({
   const [pwdNew, setPwdNew] = useState('');
   const [pwdConfirm, setPwdConfirm] = useState('');
 
+  // Participant password reveal/copy state
+  const [revealedApplicantIds, setRevealedApplicantIds] = useState<Set<number>>(new Set());
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // User Management (Kelola Pengguna) state
+  const [users, setUsers] = useState<UserAccountItem[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState<'ALL' | 'PANITIA' | 'PESERTA'>('ALL');
+  const [revealedUserIds, setRevealedUserIds] = useState<Set<number>>(new Set());
+  const [showNewUserPwd, setShowNewUserPwd] = useState(false);
+  const [userBusy, setUserBusy] = useState(false);
+  const [newUserForm, setNewUserForm] = useState({
+    role: 'PANITIA' as 'PANITIA' | 'PESERTA',
+    fullName: '',
+    username: '',
+    password: '',
+    birthPlace: '',
+    birthDate: '',
+    nik: '',
+    address: '',
+    previousSchool: '',
+    whatsapp: '',
+  });
+  const [resetModalUser, setResetModalUser] = useState<UserAccountItem | null>(null);
+  const [resetCustomPwd, setResetCustomPwd] = useState('');
+  const [showResetPwd, setShowResetPwd] = useState(false);
+  const [pendingDeleteUser, setPendingDeleteUser] = useState<UserAccountItem | null>(null);
+
+  // Firebase Cloud Database state
+  const {
+    firebaseUser,
+    authReady: firebaseAuthReady,
+    isVerifiedAdmin,
+    firebaseError,
+    signInWithGoogle,
+    signOutFirebase,
+    clearFirebaseError,
+  } = useFirebase();
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudCounts, setCloudCounts] = useState<{
+    applicants: number;
+    announcements: number;
+    logs: number;
+  } | null>(null);
+
   useEffect(() => {
     if (schoolSettings) {
       setSchoolForm({
@@ -224,6 +294,35 @@ export function PanitiaDashboard({
     }
   }, []);
 
+  const loadUsers = useCallback(async () => {
+    setUsersLoading(true);
+    try {
+      const list = await api.getPanitiaUsers();
+      setUsers(list);
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Memuat Data Pengguna',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan saat memuat akun.',
+      });
+    } finally {
+      setUsersLoading(false);
+    }
+  }, []);
+
+  const refreshCloudCounts = useCallback(async () => {
+    if (!firebaseUser) {
+      setCloudCounts(null);
+      return;
+    }
+    try {
+      const counts = await fetchFirestoreCounts();
+      setCloudCounts(counts);
+    } catch {
+      setCloudCounts(null);
+    }
+  }, [firebaseUser]);
+
   useEffect(() => {
     loadApplicants();
   }, [loadApplicants]);
@@ -231,7 +330,9 @@ export function PanitiaDashboard({
   useEffect(() => {
     if (tab === 'pengumuman') loadAnnouncements();
     if (tab === 'log') loadLogs();
-  }, [tab, loadAnnouncements, loadLogs]);
+    if (tab === 'pengguna') loadUsers();
+    if (tab === 'firebase') void refreshCloudCounts();
+  }, [tab, loadAnnouncements, loadLogs, loadUsers, refreshCloudCounts]);
 
   async function openApplicantDetail(id: number) {
     setDetailLoading(true);
@@ -281,6 +382,12 @@ export function PanitiaDashboard({
         ],
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        api
+          .getPanitiaApplicantDetail(created.applicantId)
+          .then((detail) => syncApplicantToFirestore(detail.applicant, true))
+          .catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -325,6 +432,9 @@ export function PanitiaDashboard({
         description: `Data pendaftar ${res.applicant.fullName} (${res.applicant.registrationNumber}) berhasil diperbarui.`,
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        syncApplicantToFirestore(res.applicant, true).catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -352,6 +462,9 @@ export function PanitiaDashboard({
         description: `Pendaftar ${target.fullName} (${target.registrationNumber}) beserta berkas terkait telah dihapus.`,
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        deleteApplicantFromFirestore(target.registrationNumber).catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -384,6 +497,9 @@ export function PanitiaDashboard({
         description: `Pendaftaran ${res.applicant.registrationNumber} dikembalikan dengan status Perlu Perbaikan dan biodata dibuka kembali untuk peserta.`,
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        syncApplicantToFirestore(res.applicant, true).catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -408,6 +524,9 @@ export function PanitiaDashboard({
         description: `Pendaftaran ${res.applicant.registrationNumber} telah dinyatakan TERVERIFIKASI.`,
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        syncApplicantToFirestore(res.applicant, true).catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -436,6 +555,9 @@ export function PanitiaDashboard({
         description: `Status seleksi ${res.applicant.registrationNumber} ditetapkan menjadi ${decision}.`,
       });
       await loadApplicants();
+      if (isVerifiedAdmin) {
+        syncApplicantToFirestore(res.applicant, true).catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -480,6 +602,12 @@ export function PanitiaDashboard({
       setAnnTitle('');
       setAnnContent('');
       await loadAnnouncements();
+      if (isVerifiedAdmin) {
+        api
+          .getPanitiaAnnouncements()
+          .then((list) => Promise.all(list.map((ann) => syncAnnouncementToFirestore(ann))))
+          .catch(() => undefined);
+      }
     } catch (err) {
       setConfirmCard({
         tone: 'error',
@@ -497,6 +625,9 @@ export function PanitiaDashboard({
     try {
       const updated = await api.updateSchoolSettings(schoolForm);
       onSettingsUpdated(updated);
+      if (isVerifiedAdmin) {
+        syncSchoolSettingsToFirestore(updated).catch(() => undefined);
+      }
       setConfirmCard({
         tone: 'success',
         title: 'Konfirmasi Identitas Sekolah Diperbarui',
@@ -519,6 +650,9 @@ export function PanitiaDashboard({
     try {
       const updated = await api.uploadSchoolLogo(file);
       onSettingsUpdated(updated);
+      if (isVerifiedAdmin) {
+        syncSchoolSettingsToFirestore(updated).catch(() => undefined);
+      }
       setConfirmCard({
         tone: 'success',
         title: 'Konfirmasi Logo Madrasah Diubah',
@@ -540,6 +674,9 @@ export function PanitiaDashboard({
     try {
       const updated = await api.resetSchoolLogo();
       onSettingsUpdated(updated);
+      if (isVerifiedAdmin) {
+        syncSchoolSettingsToFirestore(updated).catch(() => undefined);
+      }
       setConfirmCard({
         tone: 'info',
         title: 'Logo Dikembalikan ke Bawaan',
@@ -670,6 +807,269 @@ export function PanitiaDashboard({
     }
   }
 
+  function generateRandomPasswordString(length = 10): string {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const arr = new Uint32Array(length);
+    crypto.getRandomValues(arr);
+    let out = '';
+    for (let i = 0; i < length; i++) {
+      out += chars[arr[i] % chars.length];
+    }
+    return out;
+  }
+
+  async function handleCopyText(key: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2000);
+    } catch {
+      setCopiedKey(null);
+    }
+  }
+
+  function toggleApplicantPwdReveal(id: number) {
+    setRevealedApplicantIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleUserPwdReveal(id: number) {
+    setRevealedUserIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function handleQuickResetApplicantPassword(app: ApplicantRecord) {
+    setActionBusy(true);
+    try {
+      const allUsers = await api.getPanitiaUsers();
+      const targetUser = allUsers.find((u) => u.applicantId === app.id);
+      if (!targetUser) {
+        setConfirmCard({
+          tone: 'error',
+          title: 'Akun Peserta Tidak Ditemukan',
+          description: `Belum ada akun login terhubung untuk ${app.registrationNumber}.`,
+        });
+        return;
+      }
+      const res = await api.resetUserPassword(targetUser.id);
+      await loadApplicants();
+      if (selectedDetail?.applicant.id === app.id) {
+        const refreshed = await api.getPanitiaApplicantDetail(app.id);
+        setSelectedDetail(refreshed);
+      }
+      setRevealedApplicantIds((prev) => new Set(prev).add(app.id));
+      setConfirmCard({
+        tone: 'success',
+        title: 'Kata Sandi Peserta Diperbarui',
+        description: `Kata sandi login peserta ${app.fullName} telah dibuat ulang agar dapat diinformasikan kepada calon murid/wali.`,
+        extraLines: [
+          `Username Login: ${res.username}`,
+          `Kata Sandi Baru: ${res.accessPassword}`,
+        ],
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Mengatur Ulang Kata Sandi',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  }
+
+  async function handleCreateNewUser(e: React.FormEvent) {
+    e.preventDefault();
+    setUserBusy(true);
+    try {
+      const created = await api.createPanitiaUser({
+        role: newUserForm.role,
+        fullName: newUserForm.fullName.trim(),
+        username: newUserForm.role === 'PANITIA' ? newUserForm.username.trim().toLowerCase() : undefined,
+        password: newUserForm.password,
+        birthPlace: newUserForm.role === 'PESERTA' ? newUserForm.birthPlace.trim() : undefined,
+        birthDate: newUserForm.role === 'PESERTA' ? newUserForm.birthDate.trim() : undefined,
+        nik:
+          newUserForm.role === 'PESERTA'
+            ? newUserForm.nik.replace(/\D/g, '').slice(0, 16)
+            : undefined,
+        address: newUserForm.role === 'PESERTA' ? newUserForm.address.trim() : undefined,
+        previousSchool:
+          newUserForm.role === 'PESERTA' ? newUserForm.previousSchool.trim() : undefined,
+        whatsapp: newUserForm.role === 'PESERTA' ? newUserForm.whatsapp.trim() : undefined,
+      });
+
+      setNewUserForm({
+        role: newUserForm.role,
+        fullName: '',
+        username: '',
+        password: '',
+        birthPlace: '',
+        birthDate: '',
+        nik: '',
+        address: '',
+        previousSchool: '',
+        whatsapp: '',
+      });
+      await Promise.all([loadUsers(), loadApplicants()]);
+      if (isVerifiedAdmin && created.applicantId) {
+        api
+          .getPanitiaApplicantDetail(created.applicantId)
+          .then((detail) => syncApplicantToFirestore(detail.applicant, true))
+          .catch(() => undefined);
+      }
+      setConfirmCard({
+        tone: 'success',
+        title: 'Konfirmasi Pengguna Baru Berhasil Ditambahkan',
+        description: `Akun ${created.role} atas nama ${created.fullName} telah aktif dan siap digunakan.`,
+        extraLines: [
+          `Username Login: ${created.username}`,
+          `Kata Sandi: ${created.accessPassword || '-'}`,
+        ],
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Menambahkan Pengguna',
+        description: err instanceof Error ? err.message : 'Periksa kembali isian formulir pengguna.',
+      });
+    } finally {
+      setUserBusy(false);
+    }
+  }
+
+  async function handleConfirmResetUserPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetModalUser) return;
+    setUserBusy(true);
+    try {
+      const res = await api.resetUserPassword(
+        resetModalUser.id,
+        resetCustomPwd.trim() || undefined
+      );
+      const targetName = resetModalUser.fullName;
+      setResetModalUser(null);
+      setResetCustomPwd('');
+      await Promise.all([loadUsers(), loadApplicants()]);
+      setConfirmCard({
+        tone: 'success',
+        title: 'Kata Sandi Pengguna Diperbarui',
+        description: `Kata sandi akun ${targetName} (${res.username}) berhasil diperbarui.`,
+        extraLines: [`Username: ${res.username}`, `Kata Sandi Baru: ${res.accessPassword}`],
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Reset Kata Sandi',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan.',
+      });
+    } finally {
+      setUserBusy(false);
+    }
+  }
+
+  async function handleConfirmDeleteUser() {
+    if (!pendingDeleteUser) return;
+    setUserBusy(true);
+    try {
+      const target = pendingDeleteUser;
+      await api.deletePanitiaUser(target.id);
+      setPendingDeleteUser(null);
+      await loadUsers();
+      setConfirmCard({
+        tone: 'info',
+        title: 'Akun Pengguna Dihapus',
+        description: `Akun ${target.username} (${target.fullName}) telah dihapus dari sistem.`,
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Menghapus Pengguna',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan.',
+      });
+    } finally {
+      setUserBusy(false);
+    }
+  }
+
+  async function handleSyncAllToFirebase() {
+    setCloudBusy(true);
+    clearFirebaseError();
+    try {
+      const [latestApplicants, latestAnnouncements, latestLogs] = await Promise.all([
+        api.getPanitiaApplicants(),
+        api.getPanitiaAnnouncements(),
+        api.getPanitiaLogs(),
+      ]);
+      const summary = await syncAllToFirestore({
+        schoolSettings,
+        announcements: latestAnnouncements,
+        applicants: latestApplicants.applicants,
+        logs: latestLogs,
+      });
+      await refreshCloudCounts();
+      setConfirmCard({
+        tone: 'success',
+        title: 'Konfirmasi Sinkronisasi Firebase Firestore Berhasil',
+        description: 'Seluruh data portal, pengumuman, dan pendaftar berhasil dikirim ke database Firebase.',
+        extraLines: [
+          `Pendaftar tersinkron: ${summary.applicants} data`,
+          `Pengumuman tersinkron: ${summary.announcements} item`,
+          `Catatan log tersinkron: ${summary.logs} baris`,
+        ],
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Sinkronisasi Firebase Gagal',
+        description:
+          err instanceof Error
+            ? err.message
+            : 'Pastikan akun Google Admin yang terhubung memiliki otoritas panitia.',
+      });
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
+  async function handlePullFromFirebase() {
+    setCloudBusy(true);
+    clearFirebaseError();
+    try {
+      const cloudData = await fetchCloudSnapshotFromFirestore();
+      const imported = await api.importFromCloud(cloudData);
+      if (imported.settings) {
+        onSettingsUpdated(imported.settings);
+      }
+      await Promise.all([loadApplicants(), loadAnnouncements(), loadLogs(), refreshCloudCounts()]);
+      setConfirmCard({
+        tone: 'success',
+        title: 'Konfirmasi Impor Data dari Firebase Berhasil',
+        description: 'Data terbaru dari Firebase Firestore berhasil disinkronkan ke server lokal.',
+        extraLines: [
+          `Pendaftar diimpor: ${imported.summary.applicants} data`,
+          `Pengumuman diimpor: ${imported.summary.announcements} item`,
+        ],
+      });
+    } catch (err) {
+      setConfirmCard({
+        tone: 'error',
+        title: 'Gagal Menarik Data dari Firebase',
+        description: err instanceof Error ? err.message : 'Terjadi kesalahan saat menarik data.',
+      });
+    } finally {
+      setCloudBusy(false);
+    }
+  }
+
   const filteredApplicants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return applicants.filter((a) => {
@@ -695,6 +1095,19 @@ export function PanitiaDashboard({
     });
   }, [applicants, filterScope, searchQuery]);
 
+  const filteredUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase();
+    return users.filter((u) => {
+      if (userRoleFilter !== 'ALL' && u.role !== userRoleFilter) return false;
+      if (!q) return true;
+      return (
+        u.username.toLowerCase().includes(q) ||
+        u.fullName.toLowerCase().includes(q) ||
+        (u.registrationNumber || '').toLowerCase().includes(q)
+      );
+    });
+  }, [users, userRoleFilter, userSearch]);
+
   const schoolName = schoolSettings?.schoolName || 'MI Almaarif 06 Toyomarto';
   const schoolSubtitle =
     schoolSettings?.subtitle || 'Sistem Penerimaan Murid Baru (PMB) Tahun Pelajaran 2027/2028';
@@ -705,8 +1118,10 @@ export function PanitiaDashboard({
   const navItems: Array<{ id: PanitiaTab; label: string; icon: typeof BarChart3 }> = [
     { id: 'statistik', label: 'Statistik & Diagram', icon: BarChart3 },
     { id: 'pendaftar', label: 'Kelola Pendaftar (CRUD)', icon: Users },
+    { id: 'pengguna', label: 'Kelola Pengguna & Sandi', icon: UserCog },
     { id: 'pengumuman', label: 'Kelola Pengumuman', icon: Megaphone },
     { id: 'logo', label: 'Ubah Logo & Madrasah', icon: ImagePlus },
+    { id: 'firebase', label: 'Database Firebase', icon: Cloud },
     { id: 'backup', label: 'Backup & Restore Data', icon: Database },
     { id: 'log', label: 'Log Aktivitas Sistem', icon: ClipboardList },
     { id: 'password', label: 'Keamanan Akun Panitia', icon: KeyRound },
@@ -1284,6 +1699,7 @@ export function PanitiaDashboard({
                           <th className="py-3 pr-4">No. Daftar</th>
                           <th className="py-3 pr-4">Nama Calon Murid</th>
                           <th className="py-3 pr-4">Asal Sekolah</th>
+                          <th className="py-3 pr-4">Kata Sandi Akun</th>
                           <th className="py-3 pr-4 text-right">Kelengkapan</th>
                           <th className="py-3 pr-4 text-right">Berkas</th>
                           <th className="py-3 pr-4">Status</th>
@@ -1291,60 +1707,112 @@ export function PanitiaDashboard({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#EDF7F1] text-sm">
-                        {filteredApplicants.map((item) => (
-                          <tr key={item.id} className="hover:bg-[#EEF6F1]">
-                            <td className="py-3 pr-4 font-mono text-xs font-bold text-[#047857] tabular-nums whitespace-nowrap">
-                              {item.registrationNumber}
-                            </td>
-                            <td className="py-3 pr-4">
-                              <p className="font-semibold text-[#14221B]">{item.fullName}</p>
-                              <p className="text-xs font-mono tabular-nums text-[#4B5E53]">
-                                NIK {item.nik}
-                              </p>
-                            </td>
-                            <td className="py-3 pr-4 text-xs text-[#4B5E53]">
-                              {item.previousSchool}
-                            </td>
-                            <td className="py-3 pr-4 text-right font-mono text-xs font-bold tabular-nums text-[#14221B]">
-                              {item.completionPercentage}%
-                            </td>
-                            <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums text-[#4B5E53]">
-                              {item.documents.length} file
-                            </td>
-                            <td className="py-3 pr-4">
-                              <StatusIndicator status={item.status} compact />
-                            </td>
-                            <td className="py-3 text-right">
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  disabled={detailLoading}
-                                  onClick={() => openApplicantDetail(item.id)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#047857] border border-[#B5CEBE] hover:bg-[#064E3B] hover:text-white rounded-lg transition-colors"
-                                >
-                                  <Eye className="w-3.5 h-3.5" />
-                                  <span>Periksa</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => startEditApplicant(item)}
-                                  className="p-1.5 text-[#14221B] border border-[#B5CEBE] hover:bg-[#EDF7F1] rounded-lg"
-                                  aria-label={`Edit ${item.fullName}`}
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setPendingDeleteApplicant(item)}
-                                  className="p-1.5 text-rose-700 border border-rose-200 hover:bg-rose-50 rounded-lg"
-                                  aria-label={`Hapus ${item.fullName}`}
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
+                        {filteredApplicants.map((item) => {
+                          const isRevealed = revealedApplicantIds.has(item.id);
+                          const hasPwd = Boolean(item.accessPassword);
+                          const copyId = `app-${item.id}`;
+                          return (
+                            <tr key={item.id} className="hover:bg-[#EEF6F1]">
+                              <td className="py-3 pr-4 font-mono text-xs font-bold text-[#047857] tabular-nums whitespace-nowrap">
+                                {item.registrationNumber}
+                              </td>
+                              <td className="py-3 pr-4">
+                                <p className="font-semibold text-[#14221B]">{item.fullName}</p>
+                                <p className="text-xs font-mono tabular-nums text-[#4B5E53]">
+                                  NIK {item.nik}
+                                </p>
+                              </td>
+                              <td className="py-3 pr-4 text-xs text-[#4B5E53]">
+                                {item.previousSchool}
+                              </td>
+                              <td className="py-3 pr-4 whitespace-nowrap">
+                                {hasPwd ? (
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <span className="font-mono text-xs font-semibold text-[#14221B] bg-[#EDF7F1] border border-[#D4E4DA] px-2 py-1 rounded-lg">
+                                      {isRevealed ? item.accessPassword : '••••••••'}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleApplicantPwdReveal(item.id)}
+                                      className="p-1 text-[#047857] hover:bg-[#E4F0E9] rounded-lg"
+                                      title={isRevealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                                      aria-label={isRevealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                                    >
+                                      {isRevealed ? (
+                                        <EyeOff className="w-3.5 h-3.5" />
+                                      ) : (
+                                        <Eye className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleCopyText(copyId, item.accessPassword || '')
+                                      }
+                                      className="p-1 text-[#4B5E53] hover:bg-[#E4F0E9] rounded-lg"
+                                      title="Salin kata sandi"
+                                      aria-label="Salin kata sandi"
+                                    >
+                                      {copiedKey === copyId ? (
+                                        <Check className="w-3.5 h-3.5 text-[#047857]" />
+                                      ) : (
+                                        <Copy className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={actionBusy}
+                                    onClick={() => handleQuickResetApplicantPassword(item)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg"
+                                  >
+                                    <RefreshCw className="w-3 h-3" />
+                                    <span>Buat Sandi Baru</span>
+                                  </button>
+                                )}
+                              </td>
+                              <td className="py-3 pr-4 text-right font-mono text-xs font-bold tabular-nums text-[#14221B]">
+                                {item.completionPercentage}%
+                              </td>
+                              <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums text-[#4B5E53]">
+                                {item.documents.length} file
+                              </td>
+                              <td className="py-3 pr-4">
+                                <StatusIndicator status={item.status} compact />
+                              </td>
+                              <td className="py-3 text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={detailLoading}
+                                    onClick={() => openApplicantDetail(item.id)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#047857] border border-[#B5CEBE] hover:bg-[#064E3B] hover:text-white rounded-lg transition-colors"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                    <span>Periksa</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditApplicant(item)}
+                                    className="p-1.5 text-[#14221B] border border-[#B5CEBE] hover:bg-[#EDF7F1] rounded-lg"
+                                    aria-label={`Edit ${item.fullName}`}
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPendingDeleteApplicant(item)}
+                                    className="p-1.5 text-rose-700 border border-rose-200 hover:bg-rose-50 rounded-lg"
+                                    aria-label={`Hapus ${item.fullName}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -1388,6 +1856,72 @@ export function PanitiaDashboard({
                     </button>
                     <StatusIndicator status={selectedDetail.applicant.status} />
                   </div>
+                </div>
+
+                {/* Participant Account Recovery Strip */}
+                <div className="mt-4 bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                    <div>
+                      <span className="text-[#4B5E53]">Username Login Peserta: </span>
+                      <strong className="font-mono text-[#064E3B]">
+                        {selectedDetail.applicant.registrationNumber}
+                      </strong>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#4B5E53]">Kata Sandi Peserta: </span>
+                      {selectedDetail.applicant.accessPassword ? (
+                        <>
+                          <strong className="font-mono text-[#14221B] bg-white px-2.5 py-1 rounded-lg border border-[#B5CEBE]">
+                            {revealedApplicantIds.has(selectedDetail.applicant.id)
+                              ? selectedDetail.applicant.accessPassword
+                              : '••••••••'}
+                          </strong>
+                          <button
+                            type="button"
+                            onClick={() => toggleApplicantPwdReveal(selectedDetail.applicant.id)}
+                            className="p-1.5 bg-white border border-[#B5CEBE] text-[#047857] hover:bg-[#E4F0E9] rounded-lg"
+                            aria-label="Lihat atau sembunyikan kata sandi peserta"
+                          >
+                            {revealedApplicantIds.has(selectedDetail.applicant.id) ? (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyText(
+                                `detail-${selectedDetail.applicant.id}`,
+                                selectedDetail.applicant.accessPassword || ''
+                              )
+                            }
+                            className="p-1.5 bg-white border border-[#B5CEBE] text-[#14221B] hover:bg-[#E4F0E9] rounded-lg"
+                            aria-label="Salin kata sandi peserta"
+                          >
+                            {copiedKey === `detail-${selectedDetail.applicant.id}` ? (
+                              <Check className="w-3.5 h-3.5 text-[#047857]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </>
+                      ) : (
+                        <span className="text-amber-800 font-medium">
+                          Belum terekam (klik Reset Sandi di kanan)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={actionBusy}
+                    onClick={() => handleQuickResetApplicantPassword(selectedDetail.applicant)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#064E3B] bg-white hover:bg-[#E4F0E9] border border-[#B5CEBE] rounded-lg"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reset Sandi Peserta</span>
+                  </button>
                 </div>
 
                 {/* Actions */}
@@ -1723,7 +2257,13 @@ export function PanitiaDashboard({
                           type="button"
                           onClick={async () => {
                             await api.toggleAnnouncement(ann.id, !ann.isActive);
-                            loadAnnouncements();
+                            await loadAnnouncements();
+                            if (isVerifiedAdmin) {
+                              syncAnnouncementToFirestore({
+                                ...ann,
+                                isActive: !ann.isActive,
+                              }).catch(() => undefined);
+                            }
                           }}
                           className="px-3 py-1.5 text-xs font-medium border border-[#B5CEBE] bg-white rounded-xl hover:bg-[#EDF7F1]"
                         >
@@ -1738,7 +2278,10 @@ export function PanitiaDashboard({
                               title: 'Pengumuman Dihapus',
                               description: `Pengumuman "${ann.title}" telah dihapus.`,
                             });
-                            loadAnnouncements();
+                            await loadAnnouncements();
+                            if (isVerifiedAdmin) {
+                              deleteAnnouncementFromFirestore(ann.id).catch(() => undefined);
+                            }
                           }}
                           className="p-2 text-rose-700 border border-rose-200 bg-white rounded-xl hover:bg-rose-50"
                           aria-label="Hapus pengumuman"
@@ -1749,6 +2292,536 @@ export function PanitiaDashboard({
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: KELOLA PENGGUNA & PEMULIHAN KATA SANDI */}
+          {tab === 'pengguna' && (
+            <div className="space-y-6">
+              {pendingDeleteUser && (
+                <ConfirmationCard
+                  tone="warning"
+                  title={`Konfirmasi Hapus Pengguna: ${pendingDeleteUser.username}`}
+                  description={`Apakah Anda yakin ingin menghapus akun ${pendingDeleteUser.role} atas nama ${pendingDeleteUser.fullName}?`}
+                  onClose={() => setPendingDeleteUser(null)}
+                >
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={userBusy}
+                      onClick={handleConfirmDeleteUser}
+                      className="px-4 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-xl"
+                    >
+                      Ya, Hapus Akun
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDeleteUser(null)}
+                      className="px-4 py-2 text-xs font-medium bg-white border border-amber-300 rounded-xl"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </ConfirmationCard>
+              )}
+
+              {resetModalUser && (
+                <div className="bg-[#F6FAF7] border-2 border-[#047857] rounded-2xl p-6 shadow-md space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#D4E4DA] pb-3">
+                    <div>
+                      <h3 className="text-lg font-bold text-[#14221B]">
+                        Atur Ulang Kata Sandi: {resetModalUser.fullName}
+                      </h3>
+                      <p className="text-xs font-mono text-[#047857]">{resetModalUser.username}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetModalUser(null);
+                        setResetCustomPwd('');
+                      }}
+                      className="text-xs font-medium text-[#4B5E53] hover:text-[#14221B]"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                  <form onSubmit={handleConfirmResetUserPassword} className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-[#14221B] mb-1.5">
+                        Kata Sandi Baru (Kosongkan jika ingin dibuat acak otomatis)
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative flex-1 min-w-[220px]">
+                          <input
+                            type={showResetPwd ? 'text' : 'password'}
+                            value={resetCustomPwd}
+                            onChange={(e) => setResetCustomPwd(e.target.value)}
+                            placeholder="Minimal 6 karakter atau biarkan kosong..."
+                            className={`${inputClass} pr-11 font-mono`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowResetPwd((v) => !v)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4B5E53] hover:text-[#064E3B] p-1"
+                            aria-label={showResetPwd ? 'Sembunyikan sandi' : 'Lihat sandi'}
+                          >
+                            {showResetPwd ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetCustomPwd(generateRandomPasswordString(10));
+                            setShowResetPwd(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl"
+                        >
+                          <Shuffle className="w-3.5 h-3.5" />
+                          <span>Acak Sandi</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetModalUser(null);
+                          setResetCustomPwd('');
+                        }}
+                        className="px-4 py-2 text-sm border border-[#B5CEBE] bg-white rounded-xl"
+                      >
+                        Batal
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={userBusy}
+                        className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] rounded-xl"
+                      >
+                        {userBusy ? 'Menyimpan...' : 'Simpan Kata Sandi Baru'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {/* Form Tambah Pengguna Baru */}
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4E4DA] pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#064E3B] to-[#059669] text-white flex items-center justify-center shadow-sm">
+                      <UserPlus className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-[#14221B]">Tambah Pengguna Baru</h2>
+                      <p className="text-xs text-[#4B5E53]">
+                        Tambahkan akun Panitia atau Peserta baru dengan fitur pratinjau kata sandi.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <form onSubmit={handleCreateNewUser} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-[#14221B] mb-1">
+                      Peran Akun *
+                    </label>
+                    <select
+                      value={newUserForm.role}
+                      onChange={(e) =>
+                        setNewUserForm({
+                          ...newUserForm,
+                          role: e.target.value === 'PESERTA' ? 'PESERTA' : 'PANITIA',
+                        })
+                      }
+                      className={inputClass}
+                    >
+                      <option value="PANITIA">PANITIA (Admin PMB)</option>
+                      <option value="PESERTA">PESERTA (Calon Murid Baru)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#14221B] mb-1">
+                      Nama Lengkap *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={newUserForm.fullName}
+                      onChange={(e) =>
+                        setNewUserForm({ ...newUserForm, fullName: e.target.value })
+                      }
+                      placeholder={
+                        newUserForm.role === 'PANITIA'
+                          ? 'Contoh: Ust. Ahmad Fauzi'
+                          : 'Nama lengkap calon murid'
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+
+                  {newUserForm.role === 'PANITIA' ? (
+                    <div>
+                      <label className="block text-sm font-medium text-[#14221B] mb-1">
+                        Username Login Panitia *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={newUserForm.username}
+                        onChange={(e) =>
+                          setNewUserForm({
+                            ...newUserForm,
+                            username: e.target.value.replace(/\s+/g, '').toLowerCase(),
+                          })
+                        }
+                        placeholder="Contoh: panitia2 atau operator_pmb"
+                        className={`${inputClass} font-mono`}
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block text-sm font-medium text-[#14221B] mb-1">
+                        Username Login Peserta
+                      </label>
+                      <input
+                        type="text"
+                        disabled
+                        value="Otomatis: PMB-2027-XXXX"
+                        className={`${inputClass} bg-[#EDF7F1] text-[#047857] font-mono font-semibold`}
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-sm font-medium text-[#14221B] mb-1">
+                      Kata Sandi {newUserForm.role === 'PANITIA' ? '*' : '(Opsional / Acak)'}
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type={showNewUserPwd ? 'text' : 'password'}
+                          required={newUserForm.role === 'PANITIA'}
+                          value={newUserForm.password}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, password: e.target.value })
+                          }
+                          placeholder={
+                            newUserForm.role === 'PANITIA'
+                              ? 'Minimal 6 karakter'
+                              : 'Kosongkan untuk sandi acak'
+                          }
+                          className={`${inputClass} pr-11 font-mono`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewUserPwd((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4B5E53] hover:text-[#064E3B] p-1"
+                          aria-label={
+                            showNewUserPwd ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'
+                          }
+                        >
+                          {showNewUserPwd ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewUserForm({
+                            ...newUserForm,
+                            password: generateRandomPasswordString(10),
+                          });
+                          setShowNewUserPwd(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-3 py-2.5 text-xs font-semibold text-[#064E3B] bg-white border border-[#B5CEBE] hover:bg-[#E8F2EC] rounded-xl shrink-0"
+                        title="Buat kata sandi acak"
+                      >
+                        <Shuffle className="w-3.5 h-3.5" />
+                        <span>Acak</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {newUserForm.role === 'PESERTA' && (
+                    <>
+                      <div>
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          Tempat Lahir *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newUserForm.birthPlace}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, birthPlace: e.target.value })
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          Tanggal Lahir *
+                        </label>
+                        <input
+                          type="date"
+                          required
+                          value={newUserForm.birthDate}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, birthDate: e.target.value })
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          NIK (16 Digit) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={16}
+                          value={newUserForm.nik}
+                          onChange={(e) =>
+                            setNewUserForm({
+                              ...newUserForm,
+                              nik: e.target.value.replace(/\D/g, '').slice(0, 16),
+                            })
+                          }
+                          className={`${inputClass} font-mono`}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          No. WhatsApp *
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={newUserForm.whatsapp}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, whatsapp: e.target.value })
+                          }
+                          className={`${inputClass} font-mono`}
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          Asal Sekolah (TK / RA / PAUD) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={newUserForm.previousSchool}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, previousSchool: e.target.value })
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-[#14221B] mb-1">
+                          Alamat Lengkap *
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          value={newUserForm.address}
+                          onChange={(e) =>
+                            setNewUserForm({ ...newUserForm, address: e.target.value })
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <div className="md:col-span-2 flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      disabled={userBusy}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-60 rounded-xl shadow-sm"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      <span>{userBusy ? 'Menyimpan...' : 'Simpan & Buat Akun Pengguna'}</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Tabel Semua Akun Pengguna & Info Sandi Peserta */}
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 shadow-sm space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold text-[#14221B]">
+                      Daftar Pengguna & Informasi Kata Sandi Peserta
+                    </h3>
+                    <p className="text-xs text-[#4B5E53]">
+                      Gunakan ikon mata untuk melihat kata sandi peserta yang lupa agar dapat
+                      diinformasikan kembali oleh panitia.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative w-60">
+                      <Search className="w-4 h-4 text-[#4B5E53] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={userSearch}
+                        onChange={(e) => setUserSearch(e.target.value)}
+                        placeholder="Cari username atau nama..."
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1 p-1 bg-[#E4F0E9] rounded-xl text-xs font-semibold">
+                      {(['ALL', 'PESERTA', 'PANITIA'] as const).map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setUserRoleFilter(r)}
+                          className={`px-3 py-1.5 rounded-lg transition-all ${
+                            userRoleFilter === r
+                              ? 'bg-gradient-to-r from-[#064E3B] to-[#059669] text-white'
+                              : 'text-[#4B5E53] hover:text-[#14221B]'
+                          }`}
+                        >
+                          {r === 'ALL' ? 'Semua' : r}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {usersLoading ? (
+                  <div className="py-10 text-center text-sm text-[#4B5E53]">
+                    Memuat daftar akun pengguna...
+                  </div>
+                ) : filteredUsers.length === 0 ? (
+                  <div className="py-10 text-center text-sm text-[#4B5E53] bg-white border border-dashed border-[#B5CEBE] rounded-xl">
+                    Tidak ada akun pengguna yang sesuai dengan pencarian.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto bg-white border border-[#D4E4DA] rounded-xl px-4">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#D4E4DA] text-xs font-semibold text-[#4B5E53]">
+                          <th className="py-3 pr-4">Username</th>
+                          <th className="py-3 pr-4">Nama Lengkap</th>
+                          <th className="py-3 pr-4">Peran</th>
+                          <th className="py-3 pr-4">Kata Sandi (Fitur Mata)</th>
+                          <th className="py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EDF7F1] text-sm">
+                        {filteredUsers.map((u) => {
+                          const revealed = revealedUserIds.has(u.id);
+                          const copyId = `usr-${u.id}`;
+                          return (
+                            <tr key={u.id} className="hover:bg-[#EEF6F1]">
+                              <td className="py-3 pr-4 font-mono text-xs font-bold text-[#064E3B] whitespace-nowrap">
+                                {u.username}
+                              </td>
+                              <td className="py-3 pr-4">
+                                <p className="font-semibold text-[#14221B]">{u.fullName}</p>
+                                {u.mustChangePassword && (
+                                  <p className="text-[11px] text-amber-700">
+                                    Belum mengganti sandi awal
+                                  </p>
+                                )}
+                              </td>
+                              <td className="py-3 pr-4">
+                                <span
+                                  className={`inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-lg border ${
+                                    u.role === 'PANITIA'
+                                      ? 'bg-[#E6F4EC] text-[#064E3B] border-[#B5CEBE]'
+                                      : 'bg-slate-50 text-[#4B5E53] border-slate-200'
+                                  }`}
+                                >
+                                  {u.role}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-4 whitespace-nowrap">
+                                {u.accessPassword ? (
+                                  <div className="inline-flex items-center gap-1.5">
+                                    <span className="font-mono text-xs font-semibold text-[#14221B] bg-[#EDF7F1] border border-[#D4E4DA] px-2.5 py-1 rounded-lg">
+                                      {revealed ? u.accessPassword : '••••••••'}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleUserPwdReveal(u.id)}
+                                      className="p-1.5 text-[#047857] hover:bg-[#E4F0E9] rounded-lg"
+                                      title={revealed ? 'Sembunyikan sandi' : 'Lihat kata sandi'}
+                                      aria-label={revealed ? 'Sembunyikan sandi' : 'Lihat kata sandi'}
+                                    >
+                                      {revealed ? (
+                                        <EyeOff className="w-4 h-4" />
+                                      ) : (
+                                        <Eye className="w-4 h-4" />
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleCopyText(copyId, u.accessPassword || '')
+                                      }
+                                      className="p-1.5 text-[#4B5E53] hover:bg-[#E4F0E9] rounded-lg"
+                                      title="Salin kata sandi"
+                                      aria-label="Salin kata sandi"
+                                    >
+                                      {copiedKey === copyId ? (
+                                        <Check className="w-3.5 h-3.5 text-[#047857]" />
+                                      ) : (
+                                        <Copy className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-[#4B5E53]">
+                                    Belum terekam — klik Reset
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-3 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setResetModalUser(u);
+                                      setResetCustomPwd('');
+                                      setShowResetPwd(false);
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#064E3B] border border-[#B5CEBE] bg-white hover:bg-[#E8F2EC] rounded-lg"
+                                  >
+                                    <RefreshCw className="w-3.5 h-3.5" />
+                                    <span>Reset Sandi</span>
+                                  </button>
+                                  {u.id !== user.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPendingDeleteUser(u)}
+                                      className="p-1.5 text-rose-700 border border-rose-200 hover:bg-rose-50 rounded-lg"
+                                      aria-label={`Hapus akun ${u.username}`}
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1852,6 +2925,129 @@ export function PanitiaDashboard({
                     Simpan Identitas Madrasah
                   </button>
                 </form>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: DATABASE FIREBASE CLOUD */}
+          {tab === 'firebase' && (
+            <div className="space-y-6">
+              {firebaseError && (
+                <ConfirmationCard
+                  tone="error"
+                  title="Koneksi Firebase Memerlukan Perhatian"
+                  description={firebaseError}
+                  onClose={clearFirebaseError}
+                />
+              )}
+
+              <div className="bg-[#F6FAF7] border border-[#B5CEBE] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D4E4DA] pb-5">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#059669] text-white flex items-center justify-center shadow-sm shrink-0">
+                      <Cloud className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-[#14221B]">
+                        Integrasi Database Firebase Firestore
+                      </h2>
+                      <p className="text-sm text-[#4B5E53] mt-1">
+                        Sinkronkan data calon murid, pengumuman, riwayat verifikasi, dan profil
+                        madrasah ke Firebase Cloud Firestore secara aman.
+                      </p>
+                    </div>
+                  </div>
+
+                  {firebaseAuthReady &&
+                    (firebaseUser ? (
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <p className="text-xs font-semibold text-[#047857]">
+                            {isVerifiedAdmin ? 'Terhubung (Admin Terverifikasi)' : 'Terhubung'}
+                          </p>
+                          <p className="text-xs font-mono text-[#14221B]">{firebaseUser.email}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={signOutFirebase}
+                          className="px-3.5 py-2 text-xs font-semibold border border-[#B5CEBE] bg-white hover:bg-[#EDF7F1] text-[#14221B] rounded-xl"
+                        >
+                          Putuskan Koneksi
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void signInWithGoogle()}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 rounded-xl shadow-sm"
+                      >
+                        <Cloud className="w-4 h-4" />
+                        <span>Hubungkan Akun Google Admin</span>
+                      </button>
+                    ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="bg-white border border-[#D4E4DA] rounded-xl p-4">
+                    <p className="text-xs text-[#4B5E53]">Dokumen Pendaftar di Cloud</p>
+                    <p className="text-2xl font-bold font-mono text-[#064E3B] mt-1 tabular-nums">
+                      {cloudCounts ? cloudCounts.applicants : '-'}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-[#D4E4DA] rounded-xl p-4">
+                    <p className="text-xs text-[#4B5E53]">Pengumuman di Cloud</p>
+                    <p className="text-2xl font-bold font-mono text-[#047857] mt-1 tabular-nums">
+                      {cloudCounts ? cloudCounts.announcements : '-'}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-[#D4E4DA] rounded-xl p-4">
+                    <p className="text-xs text-[#4B5E53]">Log Aktivitas di Cloud</p>
+                    <p className="text-2xl font-bold font-mono text-[#14221B] mt-1 tabular-nums">
+                      {cloudCounts ? cloudCounts.logs : '-'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    disabled={cloudBusy || !firebaseUser}
+                    onClick={handleSyncAllToFirebase}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#064E3B] via-[#047857] to-[#059669] hover:brightness-110 disabled:opacity-50 rounded-xl shadow-sm"
+                  >
+                    <CloudUpload className="w-4 h-4" />
+                    <span>
+                      {cloudBusy ? 'Menyinkronkan...' : 'Sinkronkan Semua Data ke Firebase'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={cloudBusy || !firebaseUser}
+                    onClick={handlePullFromFirebase}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#064E3B] bg-white hover:bg-[#E8F2EC] border border-[#B5CEBE] disabled:opacity-50 rounded-xl"
+                  >
+                    <CloudDownload className="w-4 h-4" />
+                    <span>Tarik / Pulihkan Data dari Firebase</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={cloudBusy || !firebaseUser}
+                    onClick={() => void refreshCloudCounts()}
+                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-[#4B5E53] bg-white hover:bg-[#EDF7F1] border border-[#B5CEBE] disabled:opacity-50 rounded-xl"
+                  >
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Segarkan Hitungan</span>
+                  </button>
+                </div>
+
+                <div className="bg-[#EDF7F1] border border-[#B5CEBE] rounded-xl p-4 text-xs text-[#4B5E53] leading-relaxed">
+                  Catatan Keamanan: Kata sandi akun peserta maupun admin tidak pernah dikirim atau
+                  disimpan di Firebase Firestore. Hanya data pendaftaran, biodata, riwayat status,
+                  pengumuman, dan identitas madrasah yang disinkronkan sesuai aturan keamanan
+                  Firestore.
+                </div>
               </div>
             </div>
           )}

@@ -7,6 +7,7 @@ import type {
   DocumentType,
   SchoolSettings,
   SectionChecklistItem,
+  UserAccountItem,
 } from '../types/spmb';
 
 // In-memory session credentials (never stored in localStorage/sessionStorage)
@@ -490,4 +491,58 @@ export const api = {
       body: formData,
     });
   },
+
+  async getPanitiaUsers(): Promise<UserAccountItem[]> {
+    const data = await apiFetch<{ users: UserAccountItem[] }>('/api/panitia/users');
+    return data.users;
+  },
+
+  async createPanitiaUser(payload: {
+    role: 'PANITIA' | 'PESERTA';
+    fullName: string;
+    username?: string;
+    password?: string;
+    birthPlace?: string;
+    birthDate?: string;
+    nik?: string;
+    address?: string;
+    previousSchool?: string;
+    whatsapp?: string;
+  }): Promise<UserAccountItem> {
+    const data = await apiFetch<{ user: UserAccountItem }>('/api/panitia/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.user;
+  },
+
+  async resetUserPassword(
+    userId: number,
+    newPassword?: string
+  ): Promise<{ ok: boolean; username: string; accessPassword: string }> {
+    return apiFetch(`/api/panitia/users/${userId}/reset-password`, {
+      method: 'POST',
+      body: JSON.stringify(newPassword ? { newPassword } : {}),
+    });
+  },
+
+  async deletePanitiaUser(userId: number): Promise<void> {
+    await apiFetch(`/api/panitia/users/${userId}`, { method: 'DELETE' });
+  },
+
+  async importFromCloud(payload: {
+    schoolSettings?: Partial<SchoolSettings> | null;
+    announcements?: Array<Record<string, unknown>>;
+    applicants?: Array<Record<string, unknown>>;
+  }): Promise<{
+    ok: boolean;
+    settings: SchoolSettings;
+    summary: { applicants: number; announcements: number };
+  }> {
+    return apiFetch('/api/panitia/import-cloud', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };
+

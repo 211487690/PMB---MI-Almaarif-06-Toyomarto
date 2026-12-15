@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Lock, UserCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, UserCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import type { AuthUser, SchoolSettings } from '../types/spmb';
 import { ConfirmationCard } from './ConfirmationCard';
@@ -23,6 +23,7 @@ export function LoginView({
   const [tab, setTab] = useState<'PESERTA' | 'PANITIA'>(initialTab);
   const [username, setUsername] = useState(prefillUsername);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -138,7 +139,7 @@ export function LoginView({
             <p className="text-sm text-[#4B5E53] mt-1">
               {tab === 'PESERTA'
                 ? 'Gunakan Nomor Pendaftaran (PMB-2027-XXXX) dan kata sandi Anda.'
-                : 'Masukkan username dan kata sandi panitia (default: admin / admin123).'}
+                : 'Masukkan username dan kata sandi akun panitia yang terdaftar.'}
             </p>
           </div>
 
@@ -166,7 +167,7 @@ export function LoginView({
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder={tab === 'PESERTA' ? 'PMB-2027-0001' : 'admin'}
+                placeholder={tab === 'PESERTA' ? 'PMB-2027-0001' : 'Masukkan username panitia'}
                 className={`w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669] ${
                   tab === 'PESERTA' ? 'font-mono uppercase' : ''
                 }`}
@@ -180,15 +181,25 @@ export function LoginView({
               >
                 Kata Sandi
               </label>
-              <input
-                id="login-password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan kata sandi"
-                className="w-full px-4 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
-              />
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  className="w-full pl-4 pr-11 py-3 text-base bg-white border border-[#B5CEBE] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669]/25 focus:border-[#059669]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#4B5E53] hover:text-[#14221B] rounded-lg"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             <button

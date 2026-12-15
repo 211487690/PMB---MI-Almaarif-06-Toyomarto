@@ -1,5 +1,7 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import type { NextFunction, Request, Response } from 'express';
 import { db } from './db.ts';
 import type { AuthUser, UserRole } from '../src/types/spmb.ts';
@@ -7,6 +9,50 @@ import type { AuthUser, UserRole } from '../src/types/spmb.ts';
 export const SESSION_COOKIE_NAME = 'spmb_session';
 const SESSION_TTL_HOURS = 12;
 const CSRF_TTL_HOURS = 4;
+
+const KEY_FILE_PATH = path.resolve(process.cwd(), 'data', '.cipher_key');
+
+function getCipherKey(): Buffer {
+  const dir = path.dirname(KEY_FILE_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  if (fs.existsSync(KEY_FILE_PATH)) {
+    const raw = fs.readFileSync(KEY_FILE_PATH, 'utf8').trim();
+    if (/^[0-9a-f]{64}$/i.test(raw)) {
+      return Buffer.from(raw, 'hex');
+    }
+  }
+  const newKey = crypto.randomBytes(32);
+  fs.writeFileSync(KEY_FILE_PATH, newKey.toString('hex'), { mode: 0o600 });
+  return newKey;
+}
+
+export function encryptAccessSecret(plain: string): string {
+  const key = getCipherKey();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
+}
+
+export function decryptAccessSecret(payload: string | null | undefined): string | null {
+  if (!payload || typeof payload !== 'string') return null;
+  const parts = payload.split(':');
+  if (parts.length !== 3) return null;
+  try {
+    const key = getCipherKey();
+    const iv = Buffer.from(parts[0], 'hex');
+    const tag = Buffer.from(parts[1], 'hex');
+    const data = Buffer.from(parts[2], 'hex');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
 
 export function hashPassword(plain: string): string {
   return bcrypt.hashSync(plain, 10);
