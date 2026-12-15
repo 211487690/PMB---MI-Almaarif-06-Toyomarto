@@ -11,7 +11,9 @@ interface SchoolLogoProps {
 
 export function SchoolLogo({ settings, className = 'w-16 h-16 rounded-2xl' }: SchoolLogoProps) {
   const [imgError, setImgError] = useState(false);
-  const src = settings?.hasCustomLogo
+  const src = settings?.customLogoDataUrl
+    ? settings.customLogoDataUrl
+    : settings?.hasCustomLogo
     ? `/api/settings/logo?v=${settings.logoVersion}`
     : DEFAULT_CREST;
 

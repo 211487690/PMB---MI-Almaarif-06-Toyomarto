@@ -202,6 +202,7 @@ export interface SchoolSettings {
   address: string;
   hasCustomLogo: boolean;
   logoVersion: number;
+  customLogoDataUrl?: string | null;
 }
 
 export interface ApplicantRecord {

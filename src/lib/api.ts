@@ -9,11 +9,14 @@ import type {
   SectionChecklistItem,
   UserAccountItem,
 } from '../types/spmb';
+import { clientStore } from './clientStore';
 
 // In-memory session credentials (never stored in localStorage/sessionStorage)
 let memoryToken: string | null = null;
 let memoryCsrfToken: string | null = null;
 let publicCsrfToken: string | null = null;
+let backendUnavailable: boolean | null = null;
+let probePromise: Promise<boolean> | null = null;
 
 export function setAuthMemory(token: string | null, csrfToken: string | null): void {
   memoryToken = token;
@@ -24,7 +27,56 @@ export function getAuthToken(): string | null {
   return memoryToken;
 }
 
+async function isBackendAvailable(): Promise<boolean> {
+  if (backendUnavailable === false) return true;
+  if (backendUnavailable === true) return false;
+  if (probePromise) return probePromise;
+
+  probePromise = (async () => {
+    try {
+      const res = await fetch('/api/health', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        backendUnavailable = false;
+        return true;
+      }
+      // Fallback probe on /api/csrf-token if server didn't restart yet with /api/health
+      const csrfRes = await fetch('/api/csrf-token', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      const csrfType = csrfRes.headers.get('content-type') || '';
+      if (csrfRes.ok && csrfType.includes('application/json')) {
+        const data = (await csrfRes.json().catch(() => null)) as { csrfToken?: string } | null;
+        if (data?.csrfToken) {
+          publicCsrfToken = data.csrfToken;
+        }
+        backendUnavailable = false;
+        return true;
+      }
+      backendUnavailable = true;
+      return false;
+    } catch {
+      backendUnavailable = true;
+      return false;
+    } finally {
+      probePromise = null;
+    }
+  })();
+
+  return probePromise;
+}
+
 export async function ensurePublicCsrf(forceRefresh = false): Promise<string> {
+  const available = await isBackendAvailable();
+  if (!available) {
+    return 'client_local_csrf';
+  }
   if (publicCsrfToken && !forceRefresh) return publicCsrfToken;
   const res = await fetch('/api/csrf-token', {
     credentials: 'include',
@@ -32,8 +84,14 @@ export async function ensurePublicCsrf(forceRefresh = false): Promise<string> {
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
   const contentType = res.headers.get('content-type') || '';
-  const payload = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
+  const payload = contentType.includes('application/json')
+    ? await res.json().catch(() => null)
+    : null;
   if (!res.ok || !payload?.csrfToken) {
+    if (res.status === 404 && !contentType.includes('application/json')) {
+      backendUnavailable = true;
+      return 'client_local_csrf';
+    }
     throw new Error(payload?.error || `Gagal menyiapkan token keamanan (${res.status}).`);
   }
   publicCsrfToken = String(payload.csrfToken);
@@ -80,7 +138,9 @@ async function apiFetch<T>(
   }
 
   const contentType = res.headers.get('content-type') || '';
-  const payload = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
+  const payload = contentType.includes('application/json')
+    ? await res.json().catch(() => null)
+    : null;
 
   if (!res.ok) {
     if (res.status === 403 && usePublicCsrf) {
@@ -119,11 +179,17 @@ export interface RegistrationSuccessPayload {
 
 export const api = {
   async getSchoolSettings(): Promise<SchoolSettings> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getSchoolSettings();
+    }
     const data = await apiFetch<{ settings: SchoolSettings }>('/api/settings');
     return data.settings;
   },
 
   async getAnnouncements(): Promise<AnnouncementItem[]> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getAnnouncements();
+    }
     const data = await apiFetch<{ announcements: AnnouncementItem[] }>('/api/announcements');
     return data.announcements;
   },
@@ -137,6 +203,9 @@ export const api = {
     previousSchool: string;
     whatsapp: string;
   }): Promise<RegistrationSuccessPayload> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.registerStageOne(payload);
+    }
     return apiFetch<RegistrationSuccessPayload>(
       '/api/register',
       {
@@ -148,6 +217,9 @@ export const api = {
   },
 
   async getPanitiaStatus(): Promise<{ envPasscodeConfigured: boolean; panitiaExists: boolean }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaStatus();
+    }
     return apiFetch('/api/auth/panitia-status');
   },
 
@@ -156,6 +228,11 @@ export const api = {
     fullName: string;
     password: string;
   }): Promise<{ token: string; csrfToken: string; user: AuthUser }> {
+    if (!(await isBackendAvailable())) {
+      const data = clientStore.setupPanitia(payload);
+      setAuthMemory(data.token, data.csrfToken);
+      return data;
+    }
     const data = await apiFetch<{ token: string; csrfToken: string; user: AuthUser }>(
       '/api/auth/setup-panitia',
       {
@@ -173,6 +250,11 @@ export const api = {
     password: string;
     portalType: 'PESERTA' | 'PANITIA';
   }): Promise<{ token: string; csrfToken: string; user: AuthUser }> {
+    if (!(await isBackendAvailable())) {
+      const data = clientStore.login(payload);
+      setAuthMemory(data.token, data.csrfToken);
+      return data;
+    }
     const data = await apiFetch<{ token: string; csrfToken: string; user: AuthUser }>(
       '/api/auth/login',
       {
@@ -191,6 +273,13 @@ export const api = {
     csrfToken?: string;
     user?: AuthUser;
   }> {
+    if (!(await isBackendAvailable())) {
+      const data = clientStore.getMe();
+      if (data.authenticated && data.token && data.csrfToken) {
+        setAuthMemory(data.token, data.csrfToken);
+      }
+      return data;
+    }
     const data = await apiFetch<{
       authenticated: boolean;
       token?: string;
@@ -205,6 +294,10 @@ export const api = {
 
   async logout(): Promise<void> {
     try {
+      if (!(await isBackendAvailable())) {
+        clientStore.logout();
+        return;
+      }
       await apiFetch('/api/auth/logout', { method: 'POST' });
     } finally {
       setAuthMemory(null, null);
@@ -216,6 +309,9 @@ export const api = {
     newPassword: string;
     confirmPassword: string;
   }): Promise<{ ok: boolean; mustChangePassword: boolean }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.changePassword(payload);
+    }
     return apiFetch('/api/auth/change-password', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -227,6 +323,9 @@ export const api = {
     checklist: ChecklistEvaluation;
     announcements: AnnouncementItem[];
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPesertaDashboard();
+    }
     return apiFetch('/api/peserta/me');
   },
 
@@ -234,6 +333,9 @@ export const api = {
     applicant: ApplicantRecord;
     checklist: ChecklistEvaluation;
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.saveBiodataDraft(biodata);
+    }
     return apiFetch('/api/peserta/biodata', {
       method: 'PUT',
       body: JSON.stringify({ biodata }),
@@ -244,6 +346,9 @@ export const api = {
     docType: DocumentType,
     file: File
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.uploadDocument(docType, file);
+    }
     const formData = new FormData();
     formData.append('file', file);
     return apiFetch(`/api/peserta/documents/${docType}`, {
@@ -255,6 +360,9 @@ export const api = {
   async deleteDocument(
     docType: DocumentType
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.deleteDocument(docType);
+    }
     return apiFetch(`/api/peserta/documents/${docType}`, {
       method: 'DELETE',
     });
@@ -264,6 +372,9 @@ export const api = {
     applicant: ApplicantRecord;
     checklist: ChecklistEvaluation;
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.finalizeRegistration(declarationAccepted);
+    }
     return apiFetch('/api/peserta/finalize', {
       method: 'POST',
       body: JSON.stringify({ declarationAccepted }),
@@ -271,6 +382,9 @@ export const api = {
   },
 
   async fetchDocumentBlobUrl(docId: number): Promise<{ url: string; mimeType: string }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.fetchDocumentBlobUrl(docId);
+    }
     const headers = new Headers();
     headers.set('X-Requested-With', 'XMLHttpRequest');
     if (memoryToken) {
@@ -301,6 +415,9 @@ export const api = {
       tidakDiterima: number;
     };
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaApplicants();
+    }
     return apiFetch('/api/panitia/applicants');
   },
 
@@ -319,6 +436,9 @@ export const api = {
     password: string;
     fullName: string;
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.createPanitiaApplicant(payload);
+    }
     return apiFetch('/api/panitia/applicants', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -338,6 +458,9 @@ export const api = {
       biodata?: CompleteBiodata;
     }
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.updatePanitiaApplicant(id, payload);
+    }
     return apiFetch(`/api/panitia/applicants/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
@@ -345,6 +468,10 @@ export const api = {
   },
 
   async deletePanitiaApplicant(id: number): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.deletePanitiaApplicant(id);
+      return;
+    }
     await apiFetch(`/api/panitia/applicants/${id}`, { method: 'DELETE' });
   },
 
@@ -352,6 +479,9 @@ export const api = {
     applicant: ApplicantRecord;
     checklist: ChecklistEvaluation;
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaApplicantDetail(id);
+    }
     return apiFetch(`/api/panitia/applicants/${id}`);
   },
 
@@ -359,6 +489,9 @@ export const api = {
     id: number,
     note: string
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.returnForRevision(id, note);
+    }
     return apiFetch(`/api/panitia/applicants/${id}/return`, {
       method: 'POST',
       body: JSON.stringify({ note }),
@@ -369,6 +502,9 @@ export const api = {
     id: number,
     note: string
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.verifyApplicant(id, note);
+    }
     return apiFetch(`/api/panitia/applicants/${id}/verify`, {
       method: 'POST',
       body: JSON.stringify({ note }),
@@ -380,6 +516,9 @@ export const api = {
     decision: 'DITERIMA' | 'CADANGAN' | 'TIDAK_DITERIMA',
     note: string
   ): Promise<{ applicant: ApplicantRecord; checklist: ChecklistEvaluation }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.setSelectionDecision(id, decision, note);
+    }
     return apiFetch(`/api/panitia/applicants/${id}/decision`, {
       method: 'POST',
       body: JSON.stringify({ decision, note }),
@@ -387,6 +526,9 @@ export const api = {
   },
 
   async getPanitiaAnnouncements(): Promise<AnnouncementItem[]> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaAnnouncements();
+    }
     const data = await apiFetch<{ announcements: AnnouncementItem[] }>(
       '/api/panitia/announcements'
     );
@@ -398,6 +540,10 @@ export const api = {
     content: string;
     category: string;
   }): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.createAnnouncement(payload);
+      return;
+    }
     await apiFetch('/api/panitia/announcements', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -413,6 +559,10 @@ export const api = {
       isActive: boolean;
     }
   ): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.updateAnnouncement(id, payload);
+      return;
+    }
     await apiFetch(`/api/panitia/announcements/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
@@ -420,6 +570,10 @@ export const api = {
   },
 
   async toggleAnnouncement(id: number, isActive: boolean): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.toggleAnnouncement(id, isActive);
+      return;
+    }
     await apiFetch(`/api/panitia/announcements/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({ isActive }),
@@ -427,6 +581,10 @@ export const api = {
   },
 
   async deleteAnnouncement(id: number): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.deleteAnnouncement(id);
+      return;
+    }
     await apiFetch(`/api/panitia/announcements/${id}`, {
       method: 'DELETE',
     });
@@ -437,6 +595,9 @@ export const api = {
     subtitle: string;
     address: string;
   }): Promise<SchoolSettings> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.updateSchoolSettings(payload);
+    }
     const data = await apiFetch<{ settings: SchoolSettings }>('/api/panitia/settings', {
       method: 'PUT',
       body: JSON.stringify(payload),
@@ -445,6 +606,9 @@ export const api = {
   },
 
   async uploadSchoolLogo(file: File): Promise<SchoolSettings> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.uploadSchoolLogo(file);
+    }
     const formData = new FormData();
     formData.append('logo', file);
     const data = await apiFetch<{ settings: SchoolSettings }>('/api/panitia/settings/logo', {
@@ -455,6 +619,9 @@ export const api = {
   },
 
   async resetSchoolLogo(): Promise<SchoolSettings> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.resetSchoolLogo();
+    }
     const data = await apiFetch<{ settings: SchoolSettings }>('/api/panitia/settings/logo', {
       method: 'DELETE',
     });
@@ -462,11 +629,17 @@ export const api = {
   },
 
   async getPanitiaLogs(): Promise<ActivityLogItem[]> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaLogs();
+    }
     const data = await apiFetch<{ logs: ActivityLogItem[] }>('/api/panitia/logs');
     return data.logs;
   },
 
   async downloadBackup(): Promise<{ blob: Blob; filename: string }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.downloadBackup();
+    }
     const headers = new Headers();
     headers.set('X-Requested-With', 'XMLHttpRequest');
     if (memoryToken) {
@@ -493,6 +666,9 @@ export const api = {
     settings: SchoolSettings;
     summary: { applicants: number; documents: number; announcements: number };
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.restoreBackup(file);
+    }
     const formData = new FormData();
     formData.append('backup', file);
     return apiFetch('/api/panitia/restore', {
@@ -502,6 +678,9 @@ export const api = {
   },
 
   async getPanitiaUsers(): Promise<UserAccountItem[]> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.getPanitiaUsers();
+    }
     const data = await apiFetch<{ users: UserAccountItem[] }>('/api/panitia/users');
     return data.users;
   },
@@ -518,6 +697,9 @@ export const api = {
     previousSchool?: string;
     whatsapp?: string;
   }): Promise<UserAccountItem> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.createPanitiaUser(payload);
+    }
     const data = await apiFetch<{ user: UserAccountItem }>('/api/panitia/users', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -529,6 +711,9 @@ export const api = {
     userId: number,
     newPassword?: string
   ): Promise<{ ok: boolean; username: string; accessPassword: string }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.resetUserPassword(userId, newPassword);
+    }
     return apiFetch(`/api/panitia/users/${userId}/reset-password`, {
       method: 'POST',
       body: JSON.stringify(newPassword ? { newPassword } : {}),
@@ -536,6 +721,10 @@ export const api = {
   },
 
   async deletePanitiaUser(userId: number): Promise<void> {
+    if (!(await isBackendAvailable())) {
+      clientStore.deletePanitiaUser(userId);
+      return;
+    }
     await apiFetch(`/api/panitia/users/${userId}`, { method: 'DELETE' });
   },
 
@@ -548,10 +737,12 @@ export const api = {
     settings: SchoolSettings;
     summary: { applicants: number; announcements: number };
   }> {
+    if (!(await isBackendAvailable())) {
+      return clientStore.importFromCloud(payload);
+    }
     return apiFetch('/api/panitia/import-cloud', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 };
-

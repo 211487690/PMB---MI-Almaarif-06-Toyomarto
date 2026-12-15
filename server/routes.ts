@@ -301,6 +301,11 @@ function sanitizeBiodataPayload(raw: CompleteBiodata, lockedNik: string): Comple
 export function createApiRouter(): express.Router {
   const router = express.Router();
 
+  router.get('/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true });
+  });
+
   // CSRF Token for public forms
   router.get('/csrf-token', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
