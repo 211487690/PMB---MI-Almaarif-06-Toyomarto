@@ -24,24 +24,27 @@ export function getAuthToken(): string | null {
   return memoryToken;
 }
 
-export async function ensurePublicCsrf(): Promise<string> {
-  if (publicCsrfToken) return publicCsrfToken;
+export async function ensurePublicCsrf(forceRefresh = false): Promise<string> {
+  if (publicCsrfToken && !forceRefresh) return publicCsrfToken;
   const res = await fetch('/api/csrf-token', {
     credentials: 'include',
+    cache: 'no-store',
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
-  if (!res.ok) {
-    throw new Error('Gagal menyiapkan token keamanan.');
+  const contentType = res.headers.get('content-type') || '';
+  const payload = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
+  if (!res.ok || !payload?.csrfToken) {
+    throw new Error(payload?.error || `Gagal menyiapkan token keamanan (${res.status}).`);
   }
-  const data = (await res.json()) as { csrfToken: string };
-  publicCsrfToken = data.csrfToken;
-  return data.csrfToken;
+  publicCsrfToken = String(payload.csrfToken);
+  return publicCsrfToken;
 }
 
 async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
-  usePublicCsrf = false
+  usePublicCsrf = false,
+  retryOnPublicCsrf403 = true
 ): Promise<T> {
   const headers = new Headers(options.headers || {});
   headers.set('X-Requested-With', 'XMLHttpRequest');
@@ -70,8 +73,14 @@ async function apiFetch<T>(
     headers,
   });
 
+  if (res.status === 403 && usePublicCsrf && retryOnPublicCsrf403) {
+    publicCsrfToken = null;
+    await ensurePublicCsrf(true);
+    return apiFetch<T>(path, options, usePublicCsrf, false);
+  }
+
   const contentType = res.headers.get('content-type') || '';
-  const payload = contentType.includes('application/json') ? await res.json() : null;
+  const payload = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
 
   if (!res.ok) {
     if (res.status === 403 && usePublicCsrf) {

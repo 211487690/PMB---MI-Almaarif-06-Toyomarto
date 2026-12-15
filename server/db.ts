@@ -1,24 +1,54 @@
 import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { encryptAccessSecret } from './security.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-export const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
-export const BRANDING_DIR = path.resolve(process.cwd(), 'uploads', 'branding');
+function ensureWritableDir(primary: string, fallback: string): string {
+  for (const candidate of [primary, fallback]) {
+    try {
+      if (!fs.existsSync(candidate)) {
+        fs.mkdirSync(candidate, { recursive: true });
+      }
+      const probe = path.join(candidate, `.write_probe_${process.pid}`);
+      fs.writeFileSync(probe, 'ok');
+      fs.unlinkSync(probe);
+      return candidate;
+    } catch {
+      // Try next candidate
+    }
+  }
+  return fallback;
+}
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-if (!fs.existsSync(BRANDING_DIR)) {
-  fs.mkdirSync(BRANDING_DIR, { recursive: true });
-}
+const FALLBACK_BASE = path.join(os.tmpdir(), 'pmb-almaarif-06');
+const PRIMARY_DATA_DIR = path.resolve(process.cwd(), 'data');
+const PRIMARY_UPLOAD_DIR = path.resolve(process.cwd(), 'uploads');
 
-const DB_PATH = path.join(DATA_DIR, 'spmb.db');
+export const DATA_DIR = ensureWritableDir(PRIMARY_DATA_DIR, path.join(FALLBACK_BASE, 'data'));
+export const UPLOAD_DIR = ensureWritableDir(PRIMARY_UPLOAD_DIR, path.join(FALLBACK_BASE, 'uploads'));
+export const BRANDING_DIR = ensureWritableDir(
+  path.join(UPLOAD_DIR, 'branding'),
+  path.join(FALLBACK_BASE, 'uploads', 'branding')
+);
+
+let DB_PATH = path.join(DATA_DIR, 'spmb.db');
+try {
+  if (fs.existsSync(DB_PATH)) {
+    fs.accessSync(DB_PATH, fs.constants.R_OK | fs.constants.W_OK);
+  }
+} catch {
+  const tmpData = path.join(FALLBACK_BASE, 'data');
+  if (!fs.existsSync(tmpData)) {
+    fs.mkdirSync(tmpData, { recursive: true });
+  }
+  const tmpDb = path.join(tmpData, 'spmb.db');
+  if (fs.existsSync(DB_PATH) && !fs.existsSync(tmpDb)) {
+    fs.copyFileSync(DB_PATH, tmpDb);
+  }
+  DB_PATH = tmpDb;
+}
 
 export const db = new Database(DB_PATH);
 

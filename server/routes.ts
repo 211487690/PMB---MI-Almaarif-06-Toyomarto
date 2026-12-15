@@ -303,6 +303,7 @@ export function createApiRouter(): express.Router {
 
   // CSRF Token for public forms
   router.get('/csrf-token', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const csrfToken = issuePublicCsrfToken();
     res.json({ csrfToken });
   });
@@ -3116,7 +3117,7 @@ export function createApiRouter(): express.Router {
     }
   );
 
-  // Multer error handler
+  // Multer & general API error handler
   router.use(
     (err: unknown, _req: express.Request, res: express.Response, next: express.NextFunction) => {
       if (err instanceof multer.MulterError) {
@@ -3127,7 +3128,13 @@ export function createApiRouter(): express.Router {
         res.status(400).json({ error: `Gagal mengunggah berkas: ${err.message}` });
         return;
       }
-      next(err);
+      if (err) {
+        const message =
+          err instanceof Error ? err.message : 'Terjadi kesalahan pada server.';
+        res.status(500).json({ error: message });
+        return;
+      }
+      next();
     }
   );
 
